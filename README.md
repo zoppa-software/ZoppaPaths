@@ -36,6 +36,14 @@ The upper status row shows results and errors. The lower row shows the sort orde
 
 Press E to show the selected entry in File Explorer. You can also press Esc, type `explorer`, and press Enter. For a folder, File Explorer opens it. For a file, File Explorer opens the parent folder and selects the file. The picker stays open. To open a web URL or another URI, select it and press Enter.
 
+### Save paths from AI-generated answers
+
+In an AI coding assistant that can run local commands, try this prompt:
+
+> If your answer mentions a file or folder path, ask me before saving it. Once I confirm, run `zpaths add --summary "From this conversation" "<path>"` for each approved path. Then run `zpaths list` and verify that the entries appear.
+
+**Codex on Windows:** If Codex runs as an offline Windows user such as `CodexSandboxOffline`, grant that account **Modify** permission on the `paths.txt` file described below. In File Explorer, open the file's **Properties → Security → Edit**, select or add the account, and allow **Modify**. Use the account returned by `whoami` in the Codex session if the name differs. If the file does not exist yet, create it by registering an entry in your regular terminal first. The Codex session's filesystem policy must also allow writes to the file.
+
 ## Where entries are stored
 
 zpaths stores entries in `%LOCALAPPDATA%\zoppa_software\ZoppaPaths\paths.txt`. When this file exists, zpaths uses it. Otherwise, at startup it looks for an earlier copy first in `%LOCALAPPDATA%\ZoppaPaths\paths.txt` and then beside the executable. It copies the first file it finds to the current location.
