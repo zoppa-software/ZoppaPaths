@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AddUsage" xml:space="preserve">
+    <value>使い方: :add [--summary "説明"] [パスまたはURI]</value>
+  </data>
+  <data name="ConfirmRemoval" xml:space="preserve">
+    <value>:削除しますか？ [Y/N] {0}</value>
+  </data>
+  <data name="ConsoleInputModeFailed" xml:space="preserve">
+    <value>コンソール入力モードを設定できません。</value>
+  </data>
+  <data name="ConsoleInputUnavailable" xml:space="preserve">
+    <value>コンソール入力を取得できません。コンソールから実行してください。</value>
+  </data>
+  <data name="ConsoleOutputUnavailable" xml:space="preserve">
+    <value>標準出力がコンソールではありません。</value>
+  </data>
+  <data name="ConsoleWriteFailed" xml:space="preserve">
+    <value>入力バッファへの書き込みに失敗しました (Win32 エラー {0})。</value>
+  </data>
+  <data name="EntryRemoved" xml:space="preserve">
+    <value>一覧から削除しました。</value>
+  </data>
+  <data name="ErrorDetails" xml:space="preserve">
+    <value>エラー: {0}</value>
+  </data>
+  <data name="FilterRequired" xml:space="preserve">
+    <value>フィルターする単語を指定してください。</value>
+  </data>
+  <data name="FolderMissing" xml:space="preserve">
+    <value>フォルダーが存在しないため開けません: {0}</value>
+  </data>
+  <data name="HelpUsage" xml:space="preserve">
+    <value>使い方:
+  zpaths                          ピッカーを開く
+  zpaths add [--summary 説明] [ファイル・フォルダーのパスまたはURI]
+  zpaths remove &lt;ファイル・フォルダーのパスまたはURI&gt;   登録を解除
+  zpaths list [単語]              登録を保存順に表示
+  zpaths filter &lt;単語&gt;            パスまたは説明で検索
+  zpaths help                     このヘルプを表示
+
+ピッカー: ↑/↓ またはマウスで選択、Enter/左クリックで開く、N/右クリックで新規シェル、Ctrl+Q で終了
+  Delete: 削除を確認（Y で削除、N/Esc で取り消し）
+  Ctrl+S: 並び順を切り替え、Ctrl+F: フィルターを入力
+  Esc: コマンド入力を開始。入力中は Enter で実行、Esc で取り消し
+  ←/→: カーソルを移動、Backspace: 左の文字を削除、Delete: 右の文字を削除
+  コマンド: :add [--summary "説明"] [対象]、:filter [単語]、:sort name、:sort use、:rm、:q（終了）</value>
+  </data>
+  <data name="InvalidSummary" xml:space="preserve">
+    <value>タブや改行を含まない説明を指定してください。</value>
+  </data>
+  <data name="ListSummary" xml:space="preserve">
+    <value>  ({0})</value>
+  </data>
+  <data name="MissingMarker" xml:space="preserve">
+    <value>  [存在しません]</value>
+  </data>
+  <data name="NewWindowFailed" xml:space="preserve">
+    <value>新しいウィンドウを開けませんでした: {0}</value>
+  </data>
+  <data name="NewWindowOpened" xml:space="preserve">
+    <value>新しいウィンドウで開きました: {0}</value>
+  </data>
+  <data name="NoMatchingEntries" xml:space="preserve">
+    <value>  (該当する項目がありません)</value>
+  </data>
+  <data name="NoMatchingRegistrations" xml:space="preserve">
+    <value>(該当する登録がありません)</value>
+  </data>
+  <data name="NoRegistrations" xml:space="preserve">
+    <value>パスが登録されていません。</value>
+  </data>
+  <data name="NothingToSelect" xml:space="preserve">
+    <value>選択できる項目がありません。</value>
+  </data>
+  <data name="OpenFileOrUriWithEnter" xml:space="preserve">
+    <value>ファイルや URI は Enter で開いてください。</value>
+  </data>
+  <data name="PickerCommandPrompt" xml:space="preserve">
+    <value>:</value>
+  </data>
+  <data name="PickerFilterStatus" xml:space="preserve">
+    <value> 並び順: {0}  フィルター: {1}  {2}/{3}  {4}</value>
+  </data>
+  <data name="RemovalPathRequired" xml:space="preserve">
+    <value>削除するパスを指定してください。</value>
+  </data>
+  <data name="RemoveUsage" xml:space="preserve">
+    <value>使い方: :rm</value>
+  </data>
+  <data name="SortName" xml:space="preserve">
+    <value>名前順</value>
+  </data>
+  <data name="SortRecent" xml:space="preserve">
+    <value>最近使用順</value>
+  </data>
+  <data name="SortUsage" xml:space="preserve">
+    <value>使い方: :sort name または :sort use</value>
+  </data>
+  <data name="TargetAdded" xml:space="preserve">
+    <value>追加しました: {0}</value>
+  </data>
+  <data name="TargetAlreadyRegistered" xml:space="preserve">
+    <value>既に登録されています: {0}</value>
+  </data>
+  <data name="TargetMissing" xml:space="preserve">
+    <value>ファイルまたはフォルダーが存在しません: {0}</value>
+  </data>
+  <data name="TargetNotRegistered" xml:space="preserve">
+    <value>登録されていません: {0}</value>
+  </data>
+  <data name="TargetRemoved" xml:space="preserve">
+    <value>削除しました: {0}</value>
+  </data>
+  <data name="UnknownCliCommand" xml:space="preserve">
+    <value>不明なコマンドです: {0}</value>
+  </data>
+  <data name="UnknownPickerCommand" xml:space="preserve">
+    <value>不明なコマンドです。</value>
+  </data>
+  <data name="VirtualTerminalUnavailable" xml:space="preserve">
+    <value>仮想ターミナル (VT) に対応していません。Windows 10 以降で実行してください。</value>
+  </data>
+</root>

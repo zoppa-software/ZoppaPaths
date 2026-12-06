@@ -1,0 +1,156 @@
+using System;
+using System.IO;
+using System.Text;
+using Xunit;
+using ZoppaPaths.Models;
+
+namespace ZoppaPaths.Tests
+{
+    public sealed class PathStoreTests : IDisposable
+    {
+        private readonly string _dir;
+        private readonly string _file;
+
+        public PathStoreTests()
+        {
+            _dir = Path.Combine(Path.GetTempPath(), "LauncherTests_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(_dir);
+            _file = Path.Combine(_dir, "paths.txt");
+        }
+
+        public void Dispose()
+        {
+            if (Directory.Exists(_dir))
+            {
+                Directory.Delete(_dir, true);
+            }
+        }
+
+        private void WriteFile(params string[] lines)
+        {
+            File.WriteAllLines(_file, lines, new UTF8Encoding(false));
+        }
+
+        [Fact]
+        public void Normalize_RemovesTrailingBackslash()
+        {
+            Assert.Equal(@"C:\Windows", PathStore.Normalize(@"C:\Windows\"));
+        }
+
+        [Fact]
+        public void Normalize_KeepsDriveRoot()
+        {
+            Assert.Equal(@"C:\", PathStore.Normalize(@"C:\"));
+        }
+
+        [Fact]
+        public void Add_IgnoresDuplicatesCaseInsensitively()
+        {
+            var store = new PathStore(_file);
+
+            Assert.True(store.Add(@"C:\Windows"));
+            Assert.False(store.Add(@"c:\windows\"));
+
+            Assert.Single(store.Entries);
+        }
+
+        [Fact]
+        public void Load_ReadsPlainLinesAndSkipsCommentsAndBlanks()
+        {
+            WriteFile(@"C:\Windows", "# comment", "", @"C:\Users");
+
+            var store = new PathStore(_file);
+
+            Assert.Equal(2, store.Entries.Count);
+            Assert.Equal(@"C:\Windows", store.Entries[0].Path);
+            Assert.Equal(0, store.Entries[0].LastUsedTicks);
+        }
+
+        [Fact]
+        public void Load_ReadsTabSeparatedTicks()
+        {
+            WriteFile(@"C:\Windows" + "\t" + "3000");
+
+            var store = new PathStore(_file);
+
+            Assert.Equal(3000, store.Entries[0].LastUsedTicks);
+        }
+
+        [Fact]
+        public void Load_TreatsInvalidTicksAsUnused()
+        {
+            WriteFile(@"C:\Windows" + "\t" + "abc");
+
+            var store = new PathStore(_file);
+
+            Assert.Equal(0, store.Entries[0].LastUsedTicks);
+        }
+
+        [Fact]
+        public void Load_SkipsDuplicateEntries()
+        {
+            WriteFile(@"C:\Windows", @"c:\windows");
+
+            var store = new PathStore(_file);
+
+            Assert.Single(store.Entries);
+        }
+
+        [Fact]
+        public void MarkUsed_SetsTicksAndPersists()
+        {
+            var store = new PathStore(_file);
+            store.Add(@"C:\Windows");
+
+            store.MarkUsed(@"C:\Windows");
+
+            Assert.True(store.Entries[0].LastUsedTicks > 0);
+
+            var reloaded = new PathStore(_file);
+            Assert.Equal(store.Entries[0].LastUsedTicks, reloaded.Entries[0].LastUsedTicks);
+        }
+
+        [Fact]
+        public void Save_WritesTimestampOnlyForUsedEntries()
+        {
+            var store = new PathStore(_file);
+            store.Add(@"C:\Windows");
+            store.Add(@"C:\Users");
+
+            store.MarkUsed(@"C:\Users");
+
+            string[] lines = File.ReadAllLines(_file, Encoding.UTF8);
+            Assert.Equal("\t" + @"C:\Windows", lines[0]);
+            Assert.StartsWith("\t" + @"C:\Users" + "\t", lines[1]);
+        }
+
+        [Fact]
+        public void Save_RoundTripsUriSummaryAndTimestamp()
+        {
+            const string address = "https://example.com/docs/";
+            var store = new PathStore(_file);
+            store.Add(address, "# Reference");
+            store.MarkUsed(address);
+
+            var reloaded = new PathStore(_file);
+            PathEntry entry = Assert.Single(reloaded.Entries);
+            Assert.Equal(address, entry.Path);
+            Assert.Equal("# Reference", entry.Summary);
+            Assert.Equal(store.Entries[0].LastUsedTicks, entry.LastUsedTicks);
+            Assert.True(entry.Matches("REFERENCE"));
+            Assert.True(entry.Matches("example.com"));
+            Assert.False(entry.Matches("missing"));
+        }
+
+        [Fact]
+        public void Remove_DeletesEntryAndReturnsResult()
+        {
+            var store = new PathStore(_file);
+            store.Add(@"C:\Windows");
+
+            Assert.True(store.Remove(@"C:\Windows\"));
+            Assert.False(store.Remove(@"C:\Windows"));
+            Assert.Empty(store.Entries);
+        }
+    }
+}

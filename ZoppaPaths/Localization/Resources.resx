@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AddUsage" xml:space="preserve">
+    <value>Usage: :add [--summary "description"] [path or URI]</value>
+  </data>
+  <data name="ConfirmRemoval" xml:space="preserve">
+    <value>:Remove this entry? [Y/N] {0}</value>
+  </data>
+  <data name="ConsoleInputModeFailed" xml:space="preserve">
+    <value>Could not set the console input mode.</value>
+  </data>
+  <data name="ConsoleInputUnavailable" xml:space="preserve">
+    <value>Console input is unavailable. Run this command from a console.</value>
+  </data>
+  <data name="ConsoleOutputUnavailable" xml:space="preserve">
+    <value>Standard output is not connected to a console.</value>
+  </data>
+  <data name="ConsoleWriteFailed" xml:space="preserve">
+    <value>Could not write to the console input buffer (Win32 error {0}).</value>
+  </data>
+  <data name="EntryRemoved" xml:space="preserve">
+    <value>Entry removed.</value>
+  </data>
+  <data name="ErrorDetails" xml:space="preserve">
+    <value>Error: {0}</value>
+  </data>
+  <data name="FilterRequired" xml:space="preserve">
+    <value>Enter a search term.</value>
+  </data>
+  <data name="FolderMissing" xml:space="preserve">
+    <value>Cannot open the folder because it does not exist: {0}</value>
+  </data>
+  <data name="HelpUsage" xml:space="preserve">
+    <value>Usage:
+  zpaths                         Open the picker
+  zpaths add [--summary "description"] [path or URI]
+  zpaths remove &lt;path or URI&gt;    Remove an entry
+  zpaths list [term]             List entries in saved order
+  zpaths filter &lt;term&gt;           Search paths and descriptions
+  zpaths help                    Show this help
+
+Picker: Up/Down or mouse to select, Enter/left click to open, N/right click for a new shell, Ctrl+Q to quit
+  Delete: Confirm removal (Y to remove, N/Esc to cancel)
+  Ctrl+S: Change sort order, Ctrl+F: Enter a filter
+  Esc: Start entering a command. In the command line, Enter runs it and Esc cancels
+  Left/Right: Move the cursor, Backspace: Delete to the left, Delete: Delete to the right
+  Commands: :add [--summary "description"] [target], :filter [term], :sort name, :sort use, :rm, :q (quit)</value>
+  </data>
+  <data name="InvalidSummary" xml:space="preserve">
+    <value>Enter a description without tabs or line breaks.</value>
+  </data>
+  <data name="ListSummary" xml:space="preserve">
+    <value>  ({0})</value>
+  </data>
+  <data name="MissingMarker" xml:space="preserve">
+    <value>  [Missing]</value>
+  </data>
+  <data name="NewWindowFailed" xml:space="preserve">
+    <value>Could not open a new window: {0}</value>
+  </data>
+  <data name="NewWindowOpened" xml:space="preserve">
+    <value>Opened in a new window: {0}</value>
+  </data>
+  <data name="NoMatchingEntries" xml:space="preserve">
+    <value>  (No matching entries)</value>
+  </data>
+  <data name="NoMatchingRegistrations" xml:space="preserve">
+    <value>(No matching entries)</value>
+  </data>
+  <data name="NoRegistrations" xml:space="preserve">
+    <value>No paths are registered.</value>
+  </data>
+  <data name="NothingToSelect" xml:space="preserve">
+    <value>There are no entries to select.</value>
+  </data>
+  <data name="OpenFileOrUriWithEnter" xml:space="preserve">
+    <value>Press Enter to open files or URIs.</value>
+  </data>
+  <data name="PickerCommandPrompt" xml:space="preserve">
+    <value>:</value>
+  </data>
+  <data name="PickerFilterStatus" xml:space="preserve">
+    <value> Sort: {0}  Filter: {1}  {2}/{3}  {4}</value>
+  </data>
+  <data name="RemovalPathRequired" xml:space="preserve">
+    <value>Specify the path to remove.</value>
+  </data>
+  <data name="RemoveUsage" xml:space="preserve">
+    <value>Usage: :rm</value>
+  </data>
+  <data name="SortName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="SortRecent" xml:space="preserve">
+    <value>Last used</value>
+  </data>
+  <data name="SortUsage" xml:space="preserve">
+    <value>Usage: :sort name or :sort use</value>
+  </data>
+  <data name="TargetAdded" xml:space="preserve">
+    <value>Added: {0}</value>
+  </data>
+  <data name="TargetAlreadyRegistered" xml:space="preserve">
+    <value>Already registered: {0}</value>
+  </data>
+  <data name="TargetMissing" xml:space="preserve">
+    <value>File or folder does not exist: {0}</value>
+  </data>
+  <data name="TargetNotRegistered" xml:space="preserve">
+    <value>Not registered: {0}</value>
+  </data>
+  <data name="TargetRemoved" xml:space="preserve">
+    <value>Removed: {0}</value>
+  </data>
+  <data name="UnknownCliCommand" xml:space="preserve">
+    <value>Unknown command: {0}</value>
+  </data>
+  <data name="UnknownPickerCommand" xml:space="preserve">
+    <value>Unknown command.</value>
+  </data>
+  <data name="VirtualTerminalUnavailable" xml:space="preserve">
+    <value>Virtual terminal (VT) support is unavailable. Run on Windows 10 or later.</value>
+  </data>
+</root>

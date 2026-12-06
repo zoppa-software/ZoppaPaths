@@ -1,0 +1,8 @@
+.vs/
+[Bb]in/
+[Oo]bj/
+installer/Debug/
+installer/Release/
+paths.txt
+*.user
+*.suo
