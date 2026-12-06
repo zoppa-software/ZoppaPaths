@@ -1,8 +1,8 @@
 $ErrorActionPreference = 'Stop'
 
-$project = Join-Path $PSScriptRoot '../ZoppaPaths/ZoppaPaths.csproj'
+$project = Join-Path $PSScriptRoot '../src/ZoppaPaths/ZoppaPaths.csproj'
 dotnet build $project -c Release
-if ($LASTEXITCODE -ne 0) { throw 'ZoppaPaths build failed.' }
+if ($LASTEXITCODE -ne 0) { throw 'zpaths build failed.' }
 
 $projectDirectory = Split-Path (Resolve-Path -LiteralPath $project).Path
 $application = Join-Path $projectDirectory 'bin/Release'
@@ -94,7 +94,7 @@ try {
     Invoke-MsiSql 'INSERT INTO `Directory` (`Directory`, `Directory_Parent`, `DefaultDir`) VALUES (''ManufacturerDir'', ''LocalAppDataFolder'', ''ZOPPA_~1|zoppa_software'')'
     Invoke-MsiSql 'INSERT INTO `Directory` (`Directory`, `Directory_Parent`, `DefaultDir`) VALUES (''INSTALLDIR'', ''ManufacturerDir'', ''ZOPPAP~1|ZoppaPaths'')'
     Invoke-MsiSql 'INSERT INTO `Directory` (`Directory`, `Directory_Parent`, `DefaultDir`) VALUES (''JapaneseResources'', ''INSTALLDIR'', ''ja'')'
-    Invoke-MsiSql 'INSERT INTO `Feature` (`Feature`, `Title`, `Display`, `Level`, `Directory_`, `Attributes`) VALUES (''Main'', ''ZoppaPaths'', 1, 1, ''INSTALLDIR'', 0)'
+    Invoke-MsiSql 'INSERT INTO `Feature` (`Feature`, `Title`, `Display`, `Level`, `Directory_`, `Attributes`) VALUES (''Main'', ''zpaths'', 1, 1, ''INSTALLDIR'', 0)'
     for ($i = 0; $i -lt $files.Count; $i++) {
         $file = $files[$i]
         Invoke-MsiSql ('INSERT INTO `Component` (`Component`, `ComponentId`, `Directory_`, `Attributes`, `KeyPath`) VALUES (''{0}'', ''{1}'', ''{2}'', 0, ''{0}'')' -f $file.Key, $file.ComponentId, $file.Directory)
@@ -111,7 +111,7 @@ try {
 
     Invoke-MsiSql 'INSERT INTO `AppSearch` (`Property`, `Signature_`) VALUES (''NETFRAMEWORKRELEASE'', ''NetFrameworkRelease'')'
     Invoke-MsiSql 'INSERT INTO `RegLocator` (`Signature_`, `Root`, `Key`, `Name`, `Type`) VALUES (''NetFrameworkRelease'', 2, ''SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full'', ''Release'', 2)'
-    Invoke-MsiSql 'INSERT INTO `LaunchCondition` (`Condition`, `Description`) VALUES (''Installed OR NETFRAMEWORKRELEASE >= "#528040"'', ''ZoppaPaths requires .NET Framework 4.8 or later.'')'
+    Invoke-MsiSql 'INSERT INTO `LaunchCondition` (`Condition`, `Description`) VALUES (''Installed OR NETFRAMEWORKRELEASE >= "#528040"'', ''zpaths requires .NET Framework 4.8 or later.'')'
 
     $actions = [ordered]@{
         AppSearch = 100; LaunchConditions = 400; CostInitialize = 800; FileCost = 900
@@ -133,7 +133,7 @@ try {
 
     $summary = $database.SummaryInformation(8)
     $summary.Property(2) = 'Installation Database'
-    $summary.Property(3) = 'ZoppaPaths'
+    $summary.Property(3) = $properties.ProductName
     $summary.Property(4) = $properties.Manufacturer
     $summary.Property(7) = 'Intel;1033'
     $summary.Property(9) = '{' + [Guid]::NewGuid().ToString().ToUpperInvariant() + '}'
@@ -151,7 +151,7 @@ try {
         '<Project>'
         '  <ItemGroup><BootstrapperFile Include=".NETFramework,Version=v4.8"><Install>true</Install></BootstrapperFile></ItemGroup>'
         '  <Target Name="Build">'
-        '    <GenerateBootstrapper ApplicationFile="zpaths_installer.msi" ApplicationName="ZoppaPaths"'
+        '    <GenerateBootstrapper ApplicationFile="zpaths_installer.msi" ApplicationName="zpaths"'
         '        BootstrapperItems="@(BootstrapperFile)" ComponentsLocation="HomeSite" Culture="ja-JP"'
         '        FallbackCulture="en-US" Path="$(BootstrapperPath)" OutputPath="$(MSBuildProjectDirectory)" />'
         '  </Target>'

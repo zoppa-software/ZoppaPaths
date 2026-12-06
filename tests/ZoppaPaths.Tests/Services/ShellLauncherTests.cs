@@ -61,6 +61,28 @@ namespace ZoppaPaths.Tests
         }
 
         [Fact]
+        public void BuildExplorerTarget_OpensFoldersAndSelectsFiles()
+        {
+            string file = Path.GetTempFileName();
+            try
+            {
+                string directory = Path.GetDirectoryName(file);
+                var folderTarget = ShellLauncher.BuildExplorerTarget(directory);
+                Assert.Equal("explorer.exe", folderTarget.FileName);
+                Assert.Equal("\"" + directory + "\"", folderTarget.Arguments);
+
+                var fileTarget = ShellLauncher.BuildExplorerTarget(file);
+                Assert.Equal("explorer.exe", fileTarget.FileName);
+                Assert.Equal("/select,\"" + file + "\"", fileTarget.Arguments);
+                Assert.Null(ShellLauncher.BuildExplorerTarget(file + ".missing"));
+            }
+            finally
+            {
+                File.Delete(file);
+            }
+        }
+
+        [Fact]
         public void BuildCdCommand_Cmd_QuotesPathWithSpaces()
         {
             string cmd = ShellLauncher.BuildCdCommand(@"C:\Program Files\App", ShellKind.Cmd);

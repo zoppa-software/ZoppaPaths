@@ -269,7 +269,7 @@ namespace ZoppaPaths.Localization {
         }
         
         /// <summary>
-        ///    Sort: {0}  Filter: {1}  {2}/{3}  {4} に類似しているローカライズされた文字列を検索します。
+        ///    Sort: {0}  Filter: {1}  {2}/{3} に類似しているローカライズされた文字列を検索します。
         /// </summary>
         internal static string PickerFilterStatus {
             get {
@@ -403,6 +403,23 @@ namespace ZoppaPaths.Localization {
         internal static string SummaryUpdated {
             get {
                 return ResourceManager.GetString("SummaryUpdated", resourceCulture);
+            }
+        }
+        internal static string ExplorerOpened {
+            get {
+                return ResourceManager.GetString("ExplorerOpened", resourceCulture);
+            }
+        }
+
+        internal static string ExplorerUriUnsupported {
+            get {
+                return ResourceManager.GetString("ExplorerUriUnsupported", resourceCulture);
+            }
+        }
+
+        internal static string ExplorerUsage {
+            get {
+                return ResourceManager.GetString("ExplorerUsage", resourceCulture);
             }
         }
     }

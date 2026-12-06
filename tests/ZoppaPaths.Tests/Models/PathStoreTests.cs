@@ -33,6 +33,37 @@ namespace ZoppaPaths.Tests
         }
 
         [Fact]
+        public void GetPathsFile_PrefersPreviousUserDataAndPreservesDestination()
+        {
+            string previousDirectory = Path.Combine(_dir, "ZoppaPaths");
+            string executableDirectory = Path.Combine(_dir, "bin");
+            Directory.CreateDirectory(previousDirectory);
+            Directory.CreateDirectory(executableDirectory);
+            File.WriteAllText(Path.Combine(previousDirectory, "paths.txt"), "Previous user data");
+            File.WriteAllText(Path.Combine(executableDirectory, "paths.txt"), "Executable data");
+
+            string destination = Program.GetPathsFile(_dir, executableDirectory);
+
+            Assert.Equal(Path.Combine(_dir, "zoppa_software", "ZoppaPaths", "paths.txt"), destination);
+            Assert.Equal("Previous user data", File.ReadAllText(destination));
+            File.WriteAllText(destination, "Current data");
+            Assert.Equal(destination, Program.GetPathsFile(_dir, executableDirectory));
+            Assert.Equal("Current data", File.ReadAllText(destination));
+        }
+
+        [Fact]
+        public void GetPathsFile_FallsBackToDataBesideExecutable()
+        {
+            string executableDirectory = Path.Combine(_dir, "bin");
+            Directory.CreateDirectory(executableDirectory);
+            File.WriteAllText(Path.Combine(executableDirectory, "paths.txt"), "Executable data");
+
+            string destination = Program.GetPathsFile(_dir, executableDirectory);
+
+            Assert.Equal("Executable data", File.ReadAllText(destination));
+        }
+
+        [Fact]
         public void Normalize_RemovesTrailingBackslash()
         {
             Assert.Equal(@"C:\Windows", PathStore.Normalize(@"C:\Windows\"));

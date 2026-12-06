@@ -18,7 +18,7 @@ namespace ZoppaPaths.Views
         }
 
         public string Render(IReadOnlyList<PathEntry> items, int top, int selected, int rows, int width,
-            string status, CommandLineEditor command)
+            string message, string status, CommandLineEditor command)
         {
             var frame = new StringBuilder("\u001b[?25l");
             for (int line = 0; line < rows; line++)
@@ -28,7 +28,14 @@ namespace ZoppaPaths.Views
                 frame.Append("\u001b[K");
             }
 
-            frame.Append("\u001b[").Append(rows + 1).Append(";1H").Append(_colors.Style);
+            int statusRow = rows + 1;
+            if (message != null)
+            {
+                frame.Append("\u001b[").Append(statusRow++).Append(";1H").Append(_colors.Style);
+                frame.Append(Fit(message, width)).Append("\u001b[K");
+            }
+
+            frame.Append("\u001b[").Append(statusRow).Append(";1H").Append(_colors.Style);
             if (command == null)
             {
                 frame.Append(Fit(status, width)).Append("\u001b[K").Append(Reset);

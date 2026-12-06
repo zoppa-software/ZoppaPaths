@@ -133,13 +133,38 @@ namespace ZoppaPaths.Services
             Uri uri;
             if (Uri.TryCreate(path, UriKind.Absolute, out uri) && uri.IsFile && uri.IsUnc)
             {
-                return new ProcessStartInfo("explorer.exe", Quote(path))
-                {
-                    UseShellExecute = true
-                };
+                return CreateExplorerStartInfo(path, selectFile: false);
             }
 
             return null;
+        }
+
+        internal static ProcessStartInfo BuildExplorerTarget(string path)
+        {
+            if (Directory.Exists(path))
+            {
+                return CreateExplorerStartInfo(path, selectFile: false);
+            }
+
+            return File.Exists(path) ? CreateExplorerStartInfo(path, selectFile: true) : null;
+        }
+
+        private static ProcessStartInfo CreateExplorerStartInfo(string path, bool selectFile)
+        {
+            const string extendedUncPrefix = @"\\?\UNC\";
+            if (path.StartsWith(extendedUncPrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                path = @"\\" + path.Substring(extendedUncPrefix.Length);
+            }
+            else if (path.StartsWith(@"\\?\", StringComparison.Ordinal))
+            {
+                path = path.Substring(4);
+            }
+
+            return new ProcessStartInfo("explorer.exe", (selectFile ? "/select," : string.Empty) + Quote(path))
+            {
+                UseShellExecute = true
+            };
         }
 
         /// <summary>

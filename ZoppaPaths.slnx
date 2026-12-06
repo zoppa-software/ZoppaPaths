@@ -2,10 +2,10 @@
   <Configurations>
     <ProjectType Extension=".vdproj" TypeId="978C614F-708E-4E1A-B201-565925725DBA" SupportsPlatform="false" />
   </Configurations>
-  <Project Path="ZoppaPaths/ZoppaPaths.csproj" Id="5C2E8F3A-1B7D-4C9E-A6F0-3D8B2E7C1A94" />
-  <Project Path="ZoppaPaths.Tests/ZoppaPaths.Tests.csproj" Id="7D4B9E21-3C6A-4F58-8B1D-0E2A5C9F6B37" />
+  <Project Path="src/ZoppaPaths/ZoppaPaths.csproj" Id="5C2E8F3A-1B7D-4C9E-A6F0-3D8B2E7C1A94" />
+  <Project Path="tests/ZoppaPaths.Tests/ZoppaPaths.Tests.csproj" Id="7D4B9E21-3C6A-4F58-8B1D-0E2A5C9F6B37" />
   <Project Path="installer/ZoppaPathsInstaller.vdproj" Type="Installer" Id="0DA46312-2269-4D5F-81AD-28CC2DF56A10">
-    <BuildDependency Project="ZoppaPaths/ZoppaPaths.csproj" />
+    <BuildDependency Project="src/ZoppaPaths/ZoppaPaths.csproj" />
     <Build Solution="Release|*" />
   </Project>
 </Solution>

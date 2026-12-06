@@ -16,7 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\ZoppaPaths\ZoppaPaths.csproj" />
+    <ProjectReference Include="..\..\src\ZoppaPaths\ZoppaPaths.csproj" />
   </ItemGroup>
 
 </Project>

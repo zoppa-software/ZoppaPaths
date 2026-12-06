@@ -6,9 +6,9 @@ using System.Runtime.InteropServices;
 [assembly: InternalsVisibleTo("ZoppaPaths.Tests")]
 
 [assembly: NeutralResourcesLanguage("en")]
-[assembly: AssemblyTitle("ZoppaPaths")]
+[assembly: AssemblyTitle("zpaths")]
 [assembly: AssemblyDescription("Path launcher for cmd.exe")]
-[assembly: AssemblyProduct("ZoppaPaths")]
-[assembly: AssemblyVersion("0.0.9.0")]
-[assembly: AssemblyFileVersion("0.0.9.0")]
+[assembly: AssemblyProduct("zpaths")]
+[assembly: AssemblyVersion("0.0.10.0")]
+[assembly: AssemblyFileVersion("0.0.10.0")]
 [assembly: ComVisible(false)]

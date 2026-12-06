@@ -44,12 +44,12 @@
   zpaths filter &lt;term&gt;           Search paths and descriptions
   zpaths help                    Show this help
 
-Picker: Up/Down or mouse to select, Enter/left click to open, N/right click for a new shell, Ctrl+Q to quit
+Picker: Up/Down or mouse to select, Enter/left click to open, N/right click for a new shell, E for File Explorer, Ctrl+Q to quit
   Delete: Confirm removal (Y to remove, N/Esc to cancel)
   Ctrl+S: Change sort order, Ctrl+F: Enter a filter
   Esc: Start entering a command. In the command line, Enter runs it and Esc cancels
   Left/Right: Move the cursor, Backspace: Delete to the left, Delete: Delete to the right
-  Commands: :add [--summary "description"] [target], :filter [term], :sort name, :sort use, :rm, :q (quit)</value>
+  Commands: :add [--summary "description"] [target], :filter [term], :sort name, :sort use, :explorer, :rm, :q (quit)</value>
   </data>
   <data name="InvalidSummary" xml:space="preserve">
     <value>Enter a description without tabs or line breaks.</value>
@@ -85,7 +85,7 @@ Picker: Up/Down or mouse to select, Enter/left click to open, N/right click for 
     <value>:</value>
   </data>
   <data name="PickerFilterStatus" xml:space="preserve">
-    <value> Sort: {0}  Filter: {1}  {2}/{3}  {4}</value>
+    <value> Sort: {0}  Filter: {1}  {2}/{3}</value>
   </data>
   <data name="RemovalPathRequired" xml:space="preserve">
     <value>Specify the path to remove.</value>
@@ -131,5 +131,14 @@ Picker: Up/Down or mouse to select, Enter/left click to open, N/right click for 
   </data>
   <data name="SummaryUpdated" xml:space="preserve">
     <value>Updated description: {0}</value>
+  </data>
+  <data name="ExplorerOpened" xml:space="preserve">
+    <value>Opened in File Explorer: {0}</value>
+  </data>
+  <data name="ExplorerUriUnsupported" xml:space="preserve">
+    <value>Press Enter to open a URI with its default handler.</value>
+  </data>
+  <data name="ExplorerUsage" xml:space="preserve">
+    <value>Usage: :explorer</value>
   </data>
 </root>

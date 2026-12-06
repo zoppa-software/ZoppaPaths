@@ -1,14 +1,14 @@
-# ZoppaPaths 設計書
+# zpaths 設計書
 
 ## 概要
 
-ZoppaPaths は、登録したファイル、フォルダー、URI を一覧から選んで開く Windows 向けコンソールアプリケーションです。ローカルフォルダーへの移動や、フォルダーを作業ディレクトリにした新規シェルの起動にも対応します。対話モードには、標準入出力が接続された Win32 コンソールと仮想ターミナル（VT）出力のサポートが必要です。
+zpaths は、登録したファイル、フォルダー、URI を一覧から選んで開く Windows 向けコンソールアプリケーションです。ローカルフォルダーへの移動や、フォルダーを作業ディレクトリにした新規シェルの起動にも対応します。対話モードには、標準入出力が接続された Win32 コンソールと仮想ターミナル（VT）出力のサポートが必要です。
 
 ## モジュール構成
 
-[ZoppaPaths.slnx](ZoppaPaths.slnx) は C# / .NET Framework 4.8 の本体と xUnit テストプロジェクトで構成します。本体の出力名は zpaths.exe です。
+[ZoppaPaths.slnx](../ZoppaPaths.slnx) は C# / .NET Framework 4.8 の本体と xUnit テストプロジェクトで構成します。本体の出力名は zpaths.exe です。
 
-本体のソースは `ZoppaPaths/` にあります。ピッカーは Views が端末の入力を受け取り、ViewModels の状態を更新して再描画します。テストは `ZoppaPaths.Tests/` にあり、対象の役割に合わせてフォルダーを分けています。
+本体のソースは `src/ZoppaPaths/` にあります。ピッカーは Views が端末の入力を受け取り、ViewModels の状態を更新して再描画します。テストは `tests/ZoppaPaths.Tests/` にあり、対象の役割に合わせてフォルダーを分けています。
 
 | 場所 | 役割 |
 | --- | --- |
@@ -24,13 +24,13 @@ ZoppaPaths は、登録したファイル、フォルダー、URI を一覧か�
 
 ## インストーラー
 
-[ZoppaPathsInstaller.vdproj](installer/ZoppaPathsInstaller.vdproj) は Visual Studio Installer Projects 用のセットアッププロジェクトです。Visual Studio Installer Projects を有効にした Visual Studio で `ZoppaPaths.slnx` を開き、Release 構成をビルドすると、`installer/Release/` に `setup.exe` と `zpaths_installer.msi` を出力します。同梱の [BuildMsi.ps1](installer/BuildMsi.ps1) でも、Windows Installer と Visual Studio の .NET Framework 版 MSBuild を使って両ファイルを生成できます。
+[ZoppaPathsInstaller.vdproj](../installer/ZoppaPathsInstaller.vdproj) は Visual Studio Installer Projects 用のセットアッププロジェクトです。Visual Studio Installer Projects を有効にした Visual Studio で `ZoppaPaths.slnx` を開き、Release 構成をビルドすると、`installer/Release/` に `setup.exe` と `zpaths_installer.msi` を出力します。同梱の [BuildMsi.ps1](../installer/BuildMsi.ps1) でも、Windows Installer と Visual Studio の .NET Framework 版 MSBuild を使って両ファイルを生成できます。
 
 両ファイルを同じフォルダーに置いて `setup.exe` を実行します。セットアップは .NET Framework 4.8 を確認し、`%LOCALAPPDATA%\zoppa_software\ZoppaPaths` に本体と設定ファイルを配置します。インストール時にユーザーの PATH にインストール先を追加し、アンインストール時にその項目を削除します。インストール後は新しい端末から `zpaths` を実行できます。
 
 ## コマンドライン
 
-登録データの保存先は、Windows のユーザー別ローカルアプリケーションデータフォルダーにある `ZoppaPaths\paths.txt`（`%LOCALAPPDATA%\ZoppaPaths\paths.txt`）です。起動時に保存用フォルダーを作成し、保存先にファイルがなく、実行ファイルと同じフォルダーに旧 `paths.txt` がある場合は、旧ファイルを保存先へコピーします。
+登録データは `%LOCALAPPDATA%\zoppa_software\ZoppaPaths\paths.txt` に保存します。起動時に保存先にファイルがなければ、従来のユーザー別保存先（`%LOCALAPPDATA%\ZoppaPaths\paths.txt`）、実行ファイルと同じフォルダーの順で旧ファイルを探し、最初に見つかったファイルをコピーします。新しい保存先にすでにファイルがある場合は、そのファイルを読み込みます。旧ファイルは元の場所に残ります。
 
 コマンド名は大文字小文字を区別しません。
 
@@ -64,7 +64,7 @@ zpaths help
 
 ## ピッカー
 
-1 行目からパスと説明を表示し、選択行を反転表示します。最下行のステータスには並び順、検索文字列、絞り込み後の一覧での選択位置、登録全体の件数、操作メッセージを表示します。該当項目がなければ選択位置は `0` です。
+1 行目からパスと説明を表示し、選択行を反転表示します。画面下部のステータスは二段です。上段には操作メッセージを表示します。下段には並び順、検索文字列、絞り込み後の一覧での選択位置、登録全体の件数を表示し、コマンド入力や削除確認の際は下段を入力・確認欄として使います。該当項目がなければ選択位置は `0` です。表示領域が 1 行しかない場合は下段だけを表示します。
 
 初期状態は最近使用順です。登録時または最後に使った際に記録した使用時刻の降順に並べ、同時刻の項目は現在のカルチャに基づく大文字小文字を区別しないパス名順にします。絞り込みや並び替えの後も、表示対象に残っている項目は選択を維持します。
 
@@ -74,7 +74,8 @@ zpaths help
 | マウス移動、ホイール | ポインター下の行を選択します。ホイールは選択位置を 3 行ずつ動かします。 |
 | Enter、左クリック | 選択を確定して対象を開きます。 |
 | N、右クリック | 選択中のフォルダーを作業ディレクトリとする新規シェルを起動します。ピッカーは開いたままです。 |
-| Delete | 最下行のコマンド欄で、選択項目の削除を確認します。 |
+| `E` | 選択中のフォルダーをエクスプローラーで開きます。ファイルの場合はそのファイルを選択表示し、ピッカーは開いたままにします。 |
+| Delete | ステータスの下段に、選択項目の削除確認を表示します。 |
 | Ctrl+Q | 選択を確定せずにピッカーを閉じます。 |
 | Ctrl+S | 最近使用順と名前順を切り替えます。 |
 | Ctrl+F | `:filter ` をセットしてコマンド入力を開始します。 |
@@ -88,6 +89,7 @@ zpaths help
 | --- | --- |
 | `:sort name` / `:sort use` | 名前順または最近使用順に並べ替えます。 |
 | `:filter [検索文字列]` | CLI と同じ条件で絞り込みます。検索文字列を省略すると絞り込みを解除します。 |
+| `:explorer` | 選択中のフォルダーを開くか、ファイルを親フォルダーで選択表示します。引数は不要です。 |
 | `:add [--summary "説明"] [対象]` | CLI の add と同じ条件で登録し、現在の絞り込みと並び順で一覧を更新します。複数語の説明は二重引用符で囲みます。 |
 | `:rm` | Delete と同じ確認を表示します。 |
 | `:q` | 選択を確定せずにピッカーを閉じます。終了コードは `1` です。 |
@@ -102,7 +104,7 @@ zpaths help
 
 配色には Win32 コンソールの前景色と背景色を使用し、端末から OSC 10 / 11 の応答があればその色で更新します。どちらの色も取得できない場合の初期値は白い文字と黒い背景です。コマンド欄とステータス欄の背景色は、端末の背景色に前景色を 25% 混ぜた色です。説明文は基準となる文字色の RGB 各成分を 50% 下げます。選択行では反転後の文字色を基準にします。
 
-コマンド欄とステータス欄の色を上書きするには、zpaths.exe.config の `appSettings` を編集し、再起動します。ビルド時の設定元は [App.config](ZoppaPaths/App.config) です。
+コマンド欄とステータス欄の色を上書きするには、zpaths.exe.config の `appSettings` を編集し、再起動します。ビルド時の設定元は [App.config](../src/ZoppaPaths/App.config) です。
 
 | キー | 設定値 |
 | --- | --- |
@@ -120,6 +122,8 @@ Enter または左クリックで確定すると、ピッカーは対象を検�
 | ファイル（ローカルまたは共有先） | Windows のファイル関連付けで開きます。 |
 | 共有フォルダー（UNC） | `explorer.exe` で開きます。拡張 UNC パスは通常の UNC 形式に変換します。 |
 | ローカルフォルダー | 呼び出し元のシェルに作業ディレクトリの移動コマンドを渡します。 |
+
+`E` または `:explorer` で開くときは、選択したファイルやフォルダーが存在するか確認します。フォルダーはエクスプローラーで開き、ファイルは `/select,` を使って親フォルダー内で選択表示します。起動後は選択項目の使用時刻を更新し、選択を維持したまま現在の並び順を適用します。未選択、対象が存在しない場合、起動エラーのメッセージはステータス上段に表示します。`file:` 以外の URI を選んだ場合は、Enter で開くよう案内します。
 
 `file:` URI は正規化時にファイルシステムのパスへ変換します。相対パスは現在の作業ディレクトリを基準に解決します。
 

@@ -20,19 +20,30 @@ namespace ZoppaPaths
     {
         private static int Main(string[] args)
         {
-            string pathsFile = GetPathsFile();
+            string pathsFile = GetPathsFile(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                AppDomain.CurrentDomain.BaseDirectory);
             var store = new PathStore(pathsFile);
             return (int)(args.Length == 0 ? RunPick(store) : CliCommands.Run(store, args));
         }
 
-        private static string GetPathsFile()
+        internal static string GetPathsFile(string localApplicationData, string executableDirectory)
         {
-            string directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ZoppaPaths");
+            string directory = Path.Combine(localApplicationData, "zoppa_software", "ZoppaPaths");
             Directory.CreateDirectory(directory);
 
             string pathsFile = Path.Combine(directory, "paths.txt");
-            string legacyFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "paths.txt");
-            if (!File.Exists(pathsFile) && File.Exists(legacyFile))
+            if (File.Exists(pathsFile))
+            {
+                return pathsFile;
+            }
+
+            string legacyFile = Path.Combine(localApplicationData, "ZoppaPaths", "paths.txt");
+            if (!File.Exists(legacyFile))
+            {
+                legacyFile = Path.Combine(executableDirectory, "paths.txt");
+            }
+
+            if (File.Exists(legacyFile))
             {
                 string stagingFile = Path.Combine(directory, Path.GetRandomFileName());
                 try

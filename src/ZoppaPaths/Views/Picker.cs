@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 using ZoppaPaths.Infrastructure;
 using ZoppaPaths.Localization;
@@ -29,7 +30,7 @@ namespace ZoppaPaths.Views
 
         private const uint MOUSE_LEFT_BUTTON = 0x0001;
         private const uint MOUSE_RIGHT_BUTTON = 0x0002;
-        private const int FooterRows = 1;
+        private const int FooterRows = 2;
 
         private readonly PathStore _store;
         private readonly PickerViewModel _viewModel;
@@ -204,6 +205,10 @@ namespace ZoppaPaths.Views
             {
                 OpenNewWindow();
             }
+            else if (key.UnicodeChar == 'e' || key.UnicodeChar == 'E')
+            {
+                OpenInExplorer();
+            }
         }
 
         private void HandleCommandKey(NativeConsole.KEY_EVENT_RECORD key)
@@ -256,6 +261,15 @@ namespace ZoppaPaths.Views
                     break;
                 case ":add":
                     RegisterEntry(argument);
+                    return;
+                case ":explorer":
+                    if (argument.Length == 0)
+                    {
+                        OpenInExplorer();
+                        return;
+                    }
+
+                    _message = Resources.ExplorerUsage;
                     return;
                 case ":q" when argument.Length == 0:
                     _done = true;
@@ -458,6 +472,41 @@ namespace ZoppaPaths.Views
             }
         }
 
+        private void OpenInExplorer()
+        {
+            if (_viewModel.Items.Count == 0)
+            {
+                _message = Resources.NoRegistrations;
+                return;
+            }
+
+            string path = _viewModel.SelectedPath;
+            if (PathStore.IsUri(path))
+            {
+                _message = Resources.ExplorerUriUnsupported;
+                return;
+            }
+
+            try
+            {
+                ProcessStartInfo target = ShellLauncher.BuildExplorerTarget(path);
+                if (target == null)
+                {
+                    _message = string.Format(Resources.TargetMissing, path);
+                    return;
+                }
+
+                Process.Start(target);
+                _store.MarkUsed(path);
+                _viewModel.Resort();
+                _message = string.Format(Resources.ExplorerOpened, path);
+            }
+            catch (Exception ex)
+            {
+                _message = string.Format(Resources.ErrorDetails, ex.Message);
+            }
+        }
+
         private void RequestRemoval()
         {
             _pendingRemoval = _viewModel.SelectedPath;
@@ -501,17 +550,19 @@ namespace ZoppaPaths.Views
 
         private static int ListRows()
         {
-            return Math.Max(1, Console.WindowHeight - FooterRows);
+            return Math.Max(0, Console.WindowHeight - FooterRows);
         }
 
         private void Draw(PickerRenderer renderer)
         {
             int width = Math.Max(1, Console.WindowWidth - 1);
             int rows = ListRows();
-            _viewModel.EnsureVisible(rows);
+            _viewModel.EnsureVisible(Math.Max(1, rows));
 
             string status = _command == null ? BuildStatus() : string.Empty;
-            Console.Write(renderer.Render(_viewModel.Items, _viewModel.Top, _viewModel.SelectedIndex, rows, width, status, _command));
+            string message = Console.WindowHeight > 1 ? _message : null;
+            Console.Write(renderer.Render(_viewModel.Items, _viewModel.Top, _viewModel.SelectedIndex, rows, width,
+                message, status, _command));
         }
 
         private string BuildStatus()
@@ -522,7 +573,7 @@ namespace ZoppaPaths.Views
             }
 
             return string.Format(Resources.PickerFilterStatus, _viewModel.SortByRecent ? Resources.SortRecent : Resources.SortName, _viewModel.Filter,
-                _viewModel.Items.Count == 0 ? 0 : _viewModel.SelectedIndex + 1, _viewModel.TotalCount, _message);
+                _viewModel.Items.Count == 0 ? 0 : _viewModel.SelectedIndex + 1, _viewModel.TotalCount);
         }
     }
 }

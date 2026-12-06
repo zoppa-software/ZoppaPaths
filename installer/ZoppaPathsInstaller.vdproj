@@ -144,7 +144,7 @@
             }
             "{3C67513D-01DD-4637-8A68-80971EB9504F}:_CC1C472C44E24C7BABE82264D06D2647"
             {
-            "DefaultLocation" = "8:[LocalAppDataFolder][Manufacturer]\\[ProductName]"
+            "DefaultLocation" = "8:[LocalAppDataFolder][Manufacturer]\\ZoppaPaths"
             "Name" = "8:#1925"
             "AlwaysCreate" = "11:FALSE"
             "Condition" = "8:"
@@ -169,20 +169,20 @@
         "Product"
         {
         "Name" = "8:Microsoft Visual Studio"
-        "ProductName" = "8:ZoppaPaths"
-        "ProductCode" = "8:{B45FC749-DBCF-4494-A51A-47D4CB5EE056}"
-        "PackageCode" = "8:{8488AC93-A78E-48EC-ABE1-023E68EB3B70}"
+        "ProductName" = "8:zpaths"
+        "ProductCode" = "8:{E0466E1E-7B11-451D-9685-3F7943BE324B}"
+        "PackageCode" = "8:{140E269C-AB84-4B4A-B665-E9EDD64F7DF8}"
         "UpgradeCode" = "8:{E0B1D2FC-8E31-4D09-ADF9-BB5F84978C60}"
         "AspNetVersion" = "8:4.0.30319.0"
         "RestartWWWService" = "11:FALSE"
         "RemovePreviousVersions" = "11:TRUE"
         "DetectNewerInstalledVersion" = "11:TRUE"
         "InstallAllUsers" = "11:FALSE"
-        "ProductVersion" = "8:0.0.9"
+        "ProductVersion" = "8:0.0.10"
         "Manufacturer" = "8:zoppa_software"
         "ARPHELPTELEPHONE" = "8:"
         "ARPHELPLINK" = "8:"
-        "Title" = "8:ZoppaPaths Installer"
+        "Title" = "8:zpaths Installer"
         "Subject" = "8:"
         "ARPCONTACT" = "8:zoppa software"
         "Keywords" = "8:"
@@ -692,7 +692,7 @@
         {
             "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_4FFC37C2C2B24E78AB19A6680EA83CA6"
             {
-            "SourcePath" = "8:..\\ZoppaPaths\\obj\\Release\\zpaths.exe"
+            "SourcePath" = "8:..\\src\\ZoppaPaths\\obj\\Release\\zpaths.exe"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_CC1C472C44E24C7BABE82264D06D2647"
