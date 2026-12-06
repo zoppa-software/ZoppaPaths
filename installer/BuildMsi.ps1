@@ -76,6 +76,7 @@ try {
     Invoke-MsiSql 'CREATE TABLE `AppSearch` (`Property` CHAR(72) NOT NULL, `Signature_` CHAR(72) NOT NULL PRIMARY KEY `Property`, `Signature_`)'
     Invoke-MsiSql 'CREATE TABLE `RegLocator` (`Signature_` CHAR(72) NOT NULL, `Root` SHORT NOT NULL, `Key` CHAR(255) NOT NULL, `Name` CHAR(255), `Type` SHORT PRIMARY KEY `Signature_`)'
     Invoke-MsiSql 'CREATE TABLE `LaunchCondition` (`Condition` CHAR(255) NOT NULL, `Description` CHAR(255) NOT NULL LOCALIZABLE PRIMARY KEY `Condition`)'
+    Invoke-MsiSql 'CREATE TABLE `Upgrade` (`UpgradeCode` CHAR(38) NOT NULL, `VersionMin` CHAR(20), `VersionMax` CHAR(20), `Language` CHAR(255), `Attributes` LONG NOT NULL, `Remove` CHAR(255), `ActionProperty` CHAR(72) NOT NULL PRIMARY KEY `UpgradeCode`, `VersionMin`, `VersionMax`, `Language`, `Attributes`)'
 
     $properties = @{
         ProductName = Get-ProductSetting 'ProductName'
@@ -84,10 +85,15 @@ try {
         UpgradeCode = Get-ProductSetting 'UpgradeCode'
         Manufacturer = Get-ProductSetting 'Manufacturer'
         ProductLanguage = '1033'
+        SecureCustomProperties = 'ZPATHS_OLDER_PRODUCTS;ZPATHS_NEWER_PRODUCTS'
     }
     foreach ($property in $properties.GetEnumerator()) {
         Invoke-MsiSql ('INSERT INTO `Property` (`Property`, `Value`) VALUES (''{0}'', ''{1}'')' -f $property.Key, $property.Value)
     }
+
+    Invoke-MsiSql ('INSERT INTO `Upgrade` (`UpgradeCode`, `VersionMax`, `Attributes`, `ActionProperty`) VALUES (''{0}'', ''{1}'', 0, ''ZPATHS_OLDER_PRODUCTS'')' -f $properties.UpgradeCode, $properties.ProductVersion)
+    # OnlyDetect (2) detects strictly newer versions without removing them.
+    Invoke-MsiSql ('INSERT INTO `Upgrade` (`UpgradeCode`, `VersionMin`, `Attributes`, `ActionProperty`) VALUES (''{0}'', ''{1}'', 2, ''ZPATHS_NEWER_PRODUCTS'')' -f $properties.UpgradeCode, $properties.ProductVersion)
 
     Invoke-MsiSql 'INSERT INTO `Directory` (`Directory`, `DefaultDir`) VALUES (''TARGETDIR'', ''SourceDir'')'
     Invoke-MsiSql 'INSERT INTO `Directory` (`Directory`, `Directory_Parent`, `DefaultDir`) VALUES (''LocalAppDataFolder'', ''TARGETDIR'', ''.'')'
@@ -112,11 +118,12 @@ try {
     Invoke-MsiSql 'INSERT INTO `AppSearch` (`Property`, `Signature_`) VALUES (''NETFRAMEWORKRELEASE'', ''NetFrameworkRelease'')'
     Invoke-MsiSql 'INSERT INTO `RegLocator` (`Signature_`, `Root`, `Key`, `Name`, `Type`) VALUES (''NetFrameworkRelease'', 2, ''SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full'', ''Release'', 2)'
     Invoke-MsiSql 'INSERT INTO `LaunchCondition` (`Condition`, `Description`) VALUES (''Installed OR NETFRAMEWORKRELEASE >= "#528040"'', ''zpaths requires .NET Framework 4.8 or later.'')'
+    Invoke-MsiSql 'INSERT INTO `LaunchCondition` (`Condition`, `Description`) VALUES (''Installed OR NOT ZPATHS_NEWER_PRODUCTS'', ''A newer version of zpaths is already installed.'')'
 
     $actions = [ordered]@{
-        AppSearch = 100; LaunchConditions = 400; CostInitialize = 800; FileCost = 900
+        FindRelatedProducts = 25; AppSearch = 100; LaunchConditions = 400; CostInitialize = 800; FileCost = 900
         CostFinalize = 1000; InstallValidate = 1400; InstallInitialize = 1500
-        ProcessComponents = 1600; UnpublishFeatures = 1800; RemoveEnvironmentStrings = 3300
+        RemoveExistingProducts = 1550; ProcessComponents = 1600; UnpublishFeatures = 1800; RemoveEnvironmentStrings = 3300
         RemoveFiles = 3500; InstallFiles = 4000; WriteEnvironmentStrings = 5200
         RegisterUser = 6000; RegisterProduct = 6100; PublishFeatures = 6300
         PublishProduct = 6400; InstallFinalize = 6600
