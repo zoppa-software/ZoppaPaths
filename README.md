@@ -32,6 +32,8 @@ New entries appear first when the picker is sorted by recent use. Editing a desc
 
 ### Picker controls and status
 
+Run `zpaths filter "project notes"` to open the picker with a filter already applied. Use `zpaths filterlist "project notes"` to print the matching entries in saved order. Both commands look for the whole search phrase anywhere in the path or description, ignoring case.
+
 The upper status row shows results and errors. The lower row shows the sort order, filter, current selection, and total entry count. Press Esc to turn the lower row into a command prompt.
 
 Press E to show the selected entry in File Explorer. You can also press Esc, type `explorer`, and press Enter. For a folder, File Explorer opens it. For a file, File Explorer opens the parent folder and selects the file. The picker stays open. To open a web URL or another URI, select it and press Enter.
@@ -46,4 +48,4 @@ In an AI coding assistant that can run local commands, try this prompt:
 
 ## Where entries are stored
 
-zpaths stores entries in `%LOCALAPPDATA%\zoppa_software\ZoppaPaths\paths.txt`. When this file exists, zpaths uses it. Otherwise, at startup it looks for an earlier copy first in `%LOCALAPPDATA%\ZoppaPaths\paths.txt` and then beside the executable. It copies the first file it finds to the current location.
+zpaths stores entries in `%LOCALAPPDATA%\zoppa_software\ZoppaPaths\paths.txt`. If the file has yet to be created, zpaths starts with an empty list. If a permissions or I/O error prevents startup from reading the data, zpaths prints the error and exits with code `2`.

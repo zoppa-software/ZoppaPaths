@@ -33,37 +33,6 @@ namespace ZoppaPaths.Tests
         }
 
         [Fact]
-        public void GetPathsFile_PrefersPreviousUserDataAndPreservesDestination()
-        {
-            string previousDirectory = Path.Combine(_dir, "ZoppaPaths");
-            string executableDirectory = Path.Combine(_dir, "bin");
-            Directory.CreateDirectory(previousDirectory);
-            Directory.CreateDirectory(executableDirectory);
-            File.WriteAllText(Path.Combine(previousDirectory, "paths.txt"), "Previous user data");
-            File.WriteAllText(Path.Combine(executableDirectory, "paths.txt"), "Executable data");
-
-            string destination = Program.GetPathsFile(_dir, executableDirectory);
-
-            Assert.Equal(Path.Combine(_dir, "zoppa_software", "ZoppaPaths", "paths.txt"), destination);
-            Assert.Equal("Previous user data", File.ReadAllText(destination));
-            File.WriteAllText(destination, "Current data");
-            Assert.Equal(destination, Program.GetPathsFile(_dir, executableDirectory));
-            Assert.Equal("Current data", File.ReadAllText(destination));
-        }
-
-        [Fact]
-        public void GetPathsFile_FallsBackToDataBesideExecutable()
-        {
-            string executableDirectory = Path.Combine(_dir, "bin");
-            Directory.CreateDirectory(executableDirectory);
-            File.WriteAllText(Path.Combine(executableDirectory, "paths.txt"), "Executable data");
-
-            string destination = Program.GetPathsFile(_dir, executableDirectory);
-
-            Assert.Equal("Executable data", File.ReadAllText(destination));
-        }
-
-        [Fact]
         public void Normalize_RemovesTrailingBackslash()
         {
             Assert.Equal(@"C:\Windows", PathStore.Normalize(@"C:\Windows\"));
@@ -87,21 +56,40 @@ namespace ZoppaPaths.Tests
         }
 
         [Fact]
-        public void Load_ReadsPlainLinesAndSkipsCommentsAndBlanks()
+        public void Load_PropagatesSharingViolations()
         {
-            WriteFile(@"C:\Windows", "# comment", "", @"C:\Users");
+            WriteFile(@"C:\Windows");
+            using (File.Open(_file, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                Assert.Throws<IOException>(() => new PathStore(_file));
+            }
+        }
+
+        [Fact]
+        public void Load_PropagatesAccessErrors()
+        {
+            Directory.CreateDirectory(_file);
+
+            Assert.Throws<UnauthorizedAccessException>(() => new PathStore(_file));
+        }
+
+        [Fact]
+        public void Load_SkipsLegacyRowsCommentsAndBlanks()
+        {
+            WriteFile(@"C:\Windows", @"C:\Windows" + "\t3000", "# comment", "", "\t" + @"C:\Users");
 
             var store = new PathStore(_file);
 
-            Assert.Equal(2, store.Entries.Count);
-            Assert.Equal(@"C:\Windows", store.Entries[0].Path);
-            Assert.Equal(0, store.Entries[0].LastUsedTicks);
+            PathEntry entry = Assert.Single(store.Entries);
+            Assert.Equal(@"C:\Users", entry.Path);
+            Assert.Equal(string.Empty, entry.Summary);
+            Assert.Equal(0, entry.LastUsedTicks);
         }
 
         [Fact]
         public void Load_ReadsTabSeparatedTicks()
         {
-            WriteFile(@"C:\Windows" + "\t" + "3000");
+            WriteFile("System folder\t" + @"C:\Windows" + "\t3000");
 
             var store = new PathStore(_file);
 
@@ -111,7 +99,7 @@ namespace ZoppaPaths.Tests
         [Fact]
         public void Load_TreatsInvalidTicksAsUnused()
         {
-            WriteFile(@"C:\Windows" + "\t" + "abc");
+            WriteFile("\t" + @"C:\Windows" + "\tabc");
 
             var store = new PathStore(_file);
 
@@ -121,7 +109,7 @@ namespace ZoppaPaths.Tests
         [Fact]
         public void Load_SkipsDuplicateEntries()
         {
-            WriteFile(@"C:\Windows", @"c:\windows");
+            WriteFile("\t" + @"C:\Windows", "\t" + @"c:\windows");
 
             var store = new PathStore(_file);
 
@@ -145,7 +133,7 @@ namespace ZoppaPaths.Tests
         [Fact]
         public void Add_PersistsTimestampAheadOfExistingEntries()
         {
-            WriteFile(@"C:\Windows" + "\t3000");
+            WriteFile("\t" + @"C:\Windows" + "\t3000");
             var store = new PathStore(_file);
             store.Add(@"C:\Users");
             store.Add(@"C:\Program Files");

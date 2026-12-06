@@ -9,7 +9,7 @@ namespace ZoppaPaths.Tests
     {
         private static PathEntry Entry(string path, long ticks = 0)
         {
-            return new PathEntry { Path = path, LastUsedTicks = ticks };
+            return new PathEntry(path, string.Empty, ticks);
         }
 
         private static List<string> Sorted(List<PathEntry> entries, System.Comparison<PathEntry> comparison)
@@ -25,12 +25,30 @@ namespace ZoppaPaths.Tests
         }
 
         [Fact]
+        public void Constructor_AppliesInitialFilterToPathsAndDescriptions()
+        {
+            var entries = new[]
+            {
+                Entry(@"C:\Work\Reports", 100),
+                new PathEntry(@"C:\Notes", "Work notes", 200),
+                Entry(@"C:\Other", 300)
+            };
+
+            var model = new PickerViewModel(entries, "WORK");
+
+            Assert.Equal("WORK", model.Filter);
+            Assert.Equal(3, model.TotalCount);
+            Assert.Equal(new[] { entries[1], entries[0] }, model.Items);
+            Assert.Equal(entries[1].Path, model.SelectedPath);
+        }
+
+        [Fact]
         public void SetFilter_PreservesSelectionWhileTheEntryMatches()
         {
             var first = Entry(@"C:\A");
-            first.Summary = "work";
+            first = new PathEntry(first.Path, "work", first.LastUsedTicks);
             var selected = Entry(@"C:\B");
-            selected.Summary = "work docs";
+            selected = new PathEntry(selected.Path, "work docs", selected.LastUsedTicks);
             var model = new PickerViewModel(new[] { first, selected, Entry(@"C:\C") });
             model.Select(1);
 

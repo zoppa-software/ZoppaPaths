@@ -16,8 +16,8 @@ namespace ZoppaPaths.Tests
             var renderer = new PickerRenderer(_colors);
             var entries = new[]
             {
-                new PathEntry { Path = "https://example.com/hidden" },
-                new PathEntry { Path = "https://example.com/current", Summary = "Example" }
+                new PathEntry("https://example.com/hidden", string.Empty, 0),
+                new PathEntry("https://example.com/current", "Example", 0)
             };
 
             string frame = renderer.Render(entries, 1, 1, 2, 60, "Saved", "Ready", null);

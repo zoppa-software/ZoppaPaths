@@ -46,10 +46,16 @@
       登録を解除します。
   zpaths list [検索語]
       登録を保存順に表示します。検索語を指定するとパスと説明を検索します。
-  zpaths filter &lt;検索語&gt;  （別名: -f）
-      パスと説明を検索します。
+  zpaths filter &lt;検索語&gt;
+      パスまたは説明で絞り込んだ状態でピッカーを開きます。
+  zpaths filterlist &lt;検索語&gt;
+      一致する項目を保存順に端末へ出力します。
   zpaths help  （別名: -h、--help、/?）
       このヘルプを表示します。
+
+検索語でパスや説明を部分一致検索します。英字の大文字・小文字は区別しません。
+  zpaths filter &quot;作業 資料&quot;      絞り込んだピッカーを開く
+  zpaths filterlist &quot;作業 資料&quot;  一致する項目を端末に出力
 
 ピッカーのキー操作:
   ↑/↓、Page Up/Down、Home/End、マウス: 選択を移動します。

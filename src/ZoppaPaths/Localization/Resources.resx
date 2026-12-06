@@ -46,10 +46,16 @@
       Remove an entry.
   zpaths list [term]
       List entries in saved order. An optional term matches paths and descriptions.
-  zpaths filter &lt;term&gt;  (alias: -f)
-      Search paths and descriptions.
+  zpaths filter &lt;term&gt;
+      Open the picker filtered by path or description.
+  zpaths filterlist &lt;term&gt;
+      Print matching entries in saved order.
   zpaths help  (aliases: -h, --help, /?)
       Show this help.
+
+Search matches part of a path or description, ignoring case.
+  zpaths filter &quot;project notes&quot;      Open the picker with this filter
+  zpaths filterlist &quot;project notes&quot;  Print the same matches
 
 Picker keys:
   Up/Down, Page Up/Down, Home/End, mouse: Move the selection.
