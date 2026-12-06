@@ -170,7 +170,7 @@
         {
         "Name" = "8:Microsoft Visual Studio"
         "ProductName" = "8:ZoppaPaths"
-        "ProductCode" = "8:{BB4587F3-E032-4712-8F8D-95F4AD93796F}"
+        "ProductCode" = "8:{842C7ECF-5945-40E7-951A-507327F03BA9}"
         "PackageCode" = "8:{8744542D-C6E1-4449-BDF9-9DEE79E0EBB0}"
         "UpgradeCode" = "8:{E0B1D2FC-8E31-4D09-ADF9-BB5F84978C60}"
         "AspNetVersion" = "8:4.0.30319.0"
@@ -178,7 +178,7 @@
         "RemovePreviousVersions" = "11:TRUE"
         "DetectNewerInstalledVersion" = "11:TRUE"
         "InstallAllUsers" = "11:FALSE"
-        "ProductVersion" = "8:1.0.0"
+        "ProductVersion" = "8:0.0.8"
         "Manufacturer" = "8:zoppa_software"
         "ARPHELPTELEPHONE" = "8:"
         "ARPHELPLINK" = "8:"
