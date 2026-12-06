@@ -15,7 +15,13 @@ zpaths lets you save frequently used files, folders, and URLs and open them from
 
 The solution files are at the repository root.
 
-## Register entries and edit descriptions
+## Usage
+
+![The zpaths picker showing sample entries and the description editor](docs/picker-snapshot.png)
+
+Editing the selected entry with Ctrl+D.
+
+### Register entries and edit descriptions
 
 - To add an entry with a description, run `zpaths add --summary "Project notes" "<target>"`.
 - To set or update the description of an existing entry, run `zpaths summary "Project notes" "<registered target>"`. Pass an empty description to clear it.
@@ -24,7 +30,7 @@ In the picker, select an entry and press Ctrl+D or run `:summary` to edit its de
 
 New entries appear first when the picker is sorted by recent use. Editing a description leaves the recent-use order intact.
 
-## Picker controls and status
+### Picker controls and status
 
 The upper status row shows results and errors. The lower row shows the sort order, filter, current selection, and total entry count. Press Esc to turn the lower row into a command prompt.
 
