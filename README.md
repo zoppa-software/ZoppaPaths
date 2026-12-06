@@ -34,6 +34,8 @@ New entries appear first when the picker is sorted by recent use. Editing a desc
 
 Run `zpaths filter "project notes"` to open the picker with a filter already applied. Use `zpaths filterlist "project notes"` to print the matching entries in saved order. Both commands look for the whole search phrase anywhere in the path or description, ignoring case.
 
+In an open picker, press Ctrl+F to enter a new filter. Press Enter with an empty search term to clear it. Ctrl+S switches between recent-use and name order, and Ctrl+Q closes the picker.
+
 The upper status row shows results and errors. The lower row shows the sort order, filter, current selection, and total entry count. Press Esc to turn the lower row into a command prompt.
 
 Press E to show the selected entry in File Explorer. You can also press Esc, type `explorer`, and press Enter. For a folder, File Explorer opens it. For a file, File Explorer opens the parent folder and selects the file. The picker stays open. To open a web URL or another URI, select it and press Enter.

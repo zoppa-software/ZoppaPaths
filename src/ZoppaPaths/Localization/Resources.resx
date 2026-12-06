@@ -64,7 +64,8 @@ Picker keys:
   E: Open the selected folder in File Explorer or reveal the selected file.
   Delete: Confirm removal. Y removes, and N or Esc cancels.
   Ctrl+D: Edit the selected entry's description.
-  Ctrl+S: Change sort order. Ctrl+F: Enter a filter. Ctrl+Q: Quit.
+  Ctrl+S: Switch between recent-use and name order. Ctrl+Q: Quit.
+  Ctrl+F: Open the filter prompt. Enter an empty term to clear the filter.
 
 Picker commands:
   Press Esc to start typing after the colon. Enter runs the command and Esc cancels.
@@ -85,7 +86,8 @@ Editing a description:
   :summary &quot;&quot; clears it directly.
 
 The upper status row shows messages. The lower row shows the current sort,
-filter, and selection, or the command prompt or removal confirmation.</value>
+filter, selection position, and total saved entries. The command prompt
+and removal confirmation also use the lower row.</value>
   </data>
   <data name="InvalidSummary" xml:space="preserve">
     <value>Enter a description without tabs or line breaks.</value>
