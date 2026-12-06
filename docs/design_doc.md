@@ -108,7 +108,15 @@ classDiagram
 
 ## インストーラー
 
-[ZoppaPathsInstaller.vdproj](../installer/ZoppaPathsInstaller.vdproj) は Visual Studio Installer Projects 用のセットアッププロジェクトです。Visual Studio Installer Projects を有効にした Visual Studio で `ZoppaPaths.slnx` を開き、Release 構成をビルドすると、`installer/Release/` に `setup.exe` と `zpaths_installer.msi` を出力します。同梱の [BuildMsi.ps1](../installer/BuildMsi.ps1) でも、Windows Installer と Visual Studio の .NET Framework 版 MSBuild を使って両ファイルを生成できます。
+[ZoppaPathsInstaller.vdproj](../installer/ZoppaPathsInstaller.vdproj) は Visual Studio Installer Projects 用のセットアッププロジェクトです。Visual Studio Installer Projects を有効にした Visual Studio で `ZoppaPaths.slnx` を開き、Release 構成をビルドすると、`installer/Release/` に `setup.exe` と `zpaths_installer.msi` を出力します。
+
+同梱の [BuildMsi.ps1](../installer/BuildMsi.ps1) でも、Windows 上で次を実行すると同じ出力を生成できます。
+
+```powershell
+.\installer\BuildMsi.ps1
+```
+
+このスクリプトは `dotnet build` で本体をビルドした後、`makecab.exe` と Windows Installer の COM API で MSI を作り、Visual Studio の `vswhere.exe` で見つけた MSBuild により .NET Framework 4.8 のブートストラッパーを生成します。そのため、.NET SDK、`makecab.exe`、Windows Installer、Visual Studio の MSBuild と ClickOnce Bootstrapper（.NET Framework 4.8 のパッケージ）が必要です。生成物は `installer/Release/` の `setup.exe` と `zpaths_installer.msi` です。
 
 両ファイルを同じフォルダーに置いて `setup.exe` を実行します。セットアップは .NET Framework 4.8 を確認し、`%LOCALAPPDATA%\zoppa_software\ZoppaPaths` に本体と設定ファイルを配置します。インストール時にユーザーの PATH にインストール先を追加し、アンインストール時にその項目を削除します。インストール後は新しい端末から `zpaths` を実行できます。
 
