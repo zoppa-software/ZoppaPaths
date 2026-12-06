@@ -9,6 +9,6 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyTitle("zpaths")]
 [assembly: AssemblyDescription("Path launcher for cmd.exe")]
 [assembly: AssemblyProduct("zpaths")]
-[assembly: AssemblyVersion("0.0.10.0")]
-[assembly: AssemblyFileVersion("0.0.10.0")]
+[assembly: AssemblyVersion("0.0.11.0")]
+[assembly: AssemblyFileVersion("0.0.11.0")]
 [assembly: ComVisible(false)]

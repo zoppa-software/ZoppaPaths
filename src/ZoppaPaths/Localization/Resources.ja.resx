@@ -36,20 +36,50 @@
   </data>
   <data name="HelpUsage" xml:space="preserve">
     <value>使い方:
-  zpaths                          ピッカーを開く
+  zpaths
+      ピッカーを開きます。
+  zpaths add [--summary &quot;説明&quot;] [対象]
+      ファイル・フォルダー・URI を登録します。対象の省略時は現在のフォルダーを登録します。
   zpaths summary &quot;説明&quot; &lt;登録済みの対象&gt;
-  zpaths add [--summary 説明] [ファイル・フォルダーのパスまたはURI]
-  zpaths remove &lt;ファイル・フォルダーのパスまたはURI&gt;   登録を解除
-  zpaths list [単語]              登録を保存順に表示
-  zpaths filter &lt;単語&gt;            パスまたは説明で検索
-  zpaths help                     このヘルプを表示
+      説明を設定・更新します。空文字を渡すと説明を消去します。
+  zpaths remove &lt;対象&gt;  （別名: rm）
+      登録を解除します。
+  zpaths list [検索語]
+      登録を保存順に表示します。検索語を指定するとパスと説明を検索します。
+  zpaths filter &lt;検索語&gt;  （別名: -f）
+      パスと説明を検索します。
+  zpaths help  （別名: -h、--help、/?）
+      このヘルプを表示します。
 
-ピッカー: ↑/↓ またはマウスで選択、Enter/左クリックで開く、N/右クリックで新規シェル、E でエクスプローラー、Ctrl+Q で終了
-  Delete: 削除を確認（Y で削除、N/Esc で取り消し）
-  Ctrl+S: 並び順を切り替え、Ctrl+F: フィルターを入力
-  Esc: コマンド入力を開始。入力中は Enter で実行、Esc で取り消し
-  ←/→: カーソルを移動、Backspace: 左の文字を削除、Delete: 右の文字を削除
-  コマンド: :add [--summary "説明"] [対象]、:filter [単語]、:sort name、:sort use、:explorer、:rm、:q（終了）</value>
+ピッカーのキー操作:
+  ↑/↓、Page Up/Down、Home/End、マウス: 選択を移動します。
+  Enter/左クリック: 選択した対象を開きます。
+  N/右クリック: 選択したフォルダーで新しいシェルを開きます。
+  E: フォルダーをエクスプローラーで開きます。ファイルは親フォルダーで選択表示します。
+  Delete: 削除を確認します。Y で削除し、N または Esc で取り消します。
+  Ctrl+D: 選択した項目の説明を編集します。
+  Ctrl+S: 並び順を切り替えます。Ctrl+F: フィルターを入力します。Ctrl+Q: 終了します。
+
+ピッカーのコマンド:
+  Esc を押して、表示されたコロンに続けて入力します。Enter で実行し、Esc で取り消します。
+  ←/→ でカーソルを移動し、Backspace と Delete で前後の文字を削除します。
+  :add [--summary &quot;説明&quot;] [対象]   対象を登録
+  :filter [検索語]                絞り込み（検索語の省略で解除）
+  :sort name / :sort use          名前順または最近使用順に切り替え
+  :summary [説明]                 選択中の説明を編集
+  :explorer                      E と同じ操作
+  :rm                            削除を確認
+  :q                             終了
+
+説明の編集:
+  Ctrl+D または引数なしの :summary で、上段に操作案内を表示し、
+  コマンド欄には :summary に続けて現在の説明を表示します。
+  Enter で保存し、Esc で取り消します。空欄で保存すると説明を消去します。
+  :summary &quot;作業資料&quot; で説明を直接更新できます。
+  :summary &quot;&quot; で説明を直接消去できます。
+
+上段には操作メッセージを表示します。下段には並び順、フィルター、選択位置を表示し、
+コマンド入力や削除確認のときは下段を使います。</value>
   </data>
   <data name="InvalidSummary" xml:space="preserve">
     <value>タブや改行を含まない説明を指定してください。</value>
@@ -140,5 +170,8 @@
   </data>
   <data name="ExplorerUsage" xml:space="preserve">
     <value>使い方: :explorer</value>
+  </data>
+  <data name="PickerSummaryEditing" xml:space="preserve">
+    <value>説明を編集中です。Enter で保存、Esc で取り消し、空欄で消去します。</value>
   </data>
 </root>

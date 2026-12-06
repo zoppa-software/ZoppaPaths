@@ -6,10 +6,12 @@ namespace ZoppaPaths.ViewModels
     {
         private int _caret;
         private int _viewStart;
+        private readonly bool _allowLeadingColon;
 
-        public CommandLineEditor(string text)
+        public CommandLineEditor(string text, bool allowLeadingColon = false)
         {
             Text = text;
+            _allowLeadingColon = allowLeadingColon;
             _caret = text.Length;
         }
 
@@ -39,7 +41,7 @@ namespace ZoppaPaths.ViewModels
 
         public void Insert(char character)
         {
-            if (!char.IsControl(character) && (character != ':' || Text.Length > 0))
+            if (!char.IsControl(character) && (_allowLeadingColon || character != ':' || Text.Length > 0))
             {
                 Text = Text.Insert(_caret, character.ToString());
                 _caret++;

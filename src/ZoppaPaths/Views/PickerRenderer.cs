@@ -18,7 +18,7 @@ namespace ZoppaPaths.Views
         }
 
         public string Render(IReadOnlyList<PathEntry> items, int top, int selected, int rows, int width,
-            string message, string status, CommandLineEditor command)
+            string message, string status, CommandLineEditor command, string commandPrompt = null)
         {
             var frame = new StringBuilder("\u001b[?25l");
             for (int line = 0; line < rows; line++)
@@ -42,7 +42,8 @@ namespace ZoppaPaths.Views
             }
             else
             {
-                string view = command.BuildView(Resources.PickerCommandPrompt, width, out int caretOffset);
+                string prompt = Fit(commandPrompt ?? Resources.PickerCommandPrompt, width);
+                string view = command.BuildView(prompt, width, out int caretOffset);
                 frame.Append(view).Append("\u001b[K");
                 // Replay the text before the caret so the terminal determines its actual column.
                 frame.Append('\r').Append(view, 0, caretOffset).Append(Reset).Append("\u001b[?25h");

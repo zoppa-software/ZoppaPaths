@@ -36,20 +36,50 @@
   </data>
   <data name="HelpUsage" xml:space="preserve">
     <value>Usage:
-  zpaths                         Open the picker
+  zpaths
+      Open the picker.
+  zpaths add [--summary &quot;description&quot;] [target]
+      Register a file, folder, or URI. Omit the target to register the current folder.
   zpaths summary &quot;description&quot; &lt;registered target&gt;
-  zpaths add [--summary "description"] [path or URI]
-  zpaths remove &lt;path or URI&gt;    Remove an entry
-  zpaths list [term]             List entries in saved order
-  zpaths filter &lt;term&gt;           Search paths and descriptions
-  zpaths help                    Show this help
+      Set or update the description. Pass an empty string to clear it.
+  zpaths remove &lt;target&gt;  (alias: rm)
+      Remove an entry.
+  zpaths list [term]
+      List entries in saved order. An optional term matches paths and descriptions.
+  zpaths filter &lt;term&gt;  (alias: -f)
+      Search paths and descriptions.
+  zpaths help  (aliases: -h, --help, /?)
+      Show this help.
 
-Picker: Up/Down or mouse to select, Enter/left click to open, N/right click for a new shell, E for File Explorer, Ctrl+Q to quit
-  Delete: Confirm removal (Y to remove, N/Esc to cancel)
-  Ctrl+S: Change sort order, Ctrl+F: Enter a filter
-  Esc: Start entering a command. In the command line, Enter runs it and Esc cancels
-  Left/Right: Move the cursor, Backspace: Delete to the left, Delete: Delete to the right
-  Commands: :add [--summary "description"] [target], :filter [term], :sort name, :sort use, :explorer, :rm, :q (quit)</value>
+Picker keys:
+  Up/Down, Page Up/Down, Home/End, mouse: Move the selection.
+  Enter/left click: Open the selected target.
+  N/right click: Open a new shell in the selected folder.
+  E: Open the selected folder in File Explorer or reveal the selected file.
+  Delete: Confirm removal. Y removes, and N or Esc cancels.
+  Ctrl+D: Edit the selected entry's description.
+  Ctrl+S: Change sort order. Ctrl+F: Enter a filter. Ctrl+Q: Quit.
+
+Picker commands:
+  Press Esc to start typing after the colon. Enter runs the command and Esc cancels.
+  Left/Right move the caret. Backspace and Delete remove adjacent characters.
+  :add [--summary &quot;description&quot;] [target]   Register an entry
+  :filter [term]                           Filter entries or clear the filter
+  :sort name / :sort use                    Sort by name or recent use
+  :summary [description]                   Edit the selected entry's description
+  :explorer                                Same as E
+  :rm                                      Confirm removal
+  :q                                       Quit
+
+Editing a description:
+  Ctrl+D or :summary shows editing instructions above and :summary followed
+  by the current description in the command row.
+  Enter saves, Esc cancels, and saving an empty field clears the description.
+  :summary &quot;Project notes&quot; replaces the description directly.
+  :summary &quot;&quot; clears it directly.
+
+The upper status row shows messages. The lower row shows the current sort,
+filter, and selection, or the command prompt or removal confirmation.</value>
   </data>
   <data name="InvalidSummary" xml:space="preserve">
     <value>Enter a description without tabs or line breaks.</value>
@@ -140,5 +170,8 @@ Picker: Up/Down or mouse to select, Enter/left click to open, N/right click for 
   </data>
   <data name="ExplorerUsage" xml:space="preserve">
     <value>Usage: :explorer</value>
+  </data>
+  <data name="PickerSummaryEditing" xml:space="preserve">
+    <value>Edit the description. Enter saves, Esc cancels, and an empty description clears it.</value>
   </data>
 </root>

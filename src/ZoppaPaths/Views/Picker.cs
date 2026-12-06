@@ -36,6 +36,7 @@ namespace ZoppaPaths.Views
         private readonly PickerViewModel _viewModel;
         private string _message = string.Empty;
         private CommandLineEditor _command;
+        private string _summaryTarget;
         private string _pendingRemoval;
         private uint _prevButtons;
         private string _result;
@@ -162,6 +163,9 @@ namespace ZoppaPaths.Views
                     case 'S':
                         RunCommand(_viewModel.SortByRecent ? ":sort name" : ":sort use");
                         return;
+                    case 'D':
+                        BeginSummaryEdit();
+                        return;
                     case 'F':
                         _command = new CommandLineEditor("filter ");
                         return;
@@ -217,11 +221,25 @@ namespace ZoppaPaths.Views
             {
                 case VK_ESCAPE:
                     _command = null;
+                    if (_summaryTarget != null)
+                    {
+                        _summaryTarget = null;
+                        _message = string.Empty;
+                    }
                     return;
                 case VK_RETURN:
                     string command = _command.Text.Trim();
                     _command = null;
-                    RunCommand(command.Length == 0 ? string.Empty : ":" + command);
+                    string summaryTarget = _summaryTarget;
+                    _summaryTarget = null;
+                    if (summaryTarget != null)
+                    {
+                        UpdateSummary(summaryTarget, command);
+                    }
+                    else
+                    {
+                        RunCommand(command.Length == 0 ? string.Empty : ":" + command);
+                    }
                     return;
                 case VK_LEFT:
                     _command.MoveLeft();
@@ -262,6 +280,22 @@ namespace ZoppaPaths.Views
                 case ":add":
                     RegisterEntry(argument);
                     return;
+                case ":summary":
+                    if (argument.Length == 0)
+                    {
+                        BeginSummaryEdit();
+                    }
+                    else
+                    {
+                        string summary = argument;
+                        if (argument.Length >= 2 && argument[0] == '"' && argument[argument.Length - 1] == '"')
+                        {
+                            summary = argument.Substring(1, argument.Length - 2).Trim();
+                        }
+
+                        UpdateSummary(_viewModel.SelectedPath, summary);
+                    }
+                    return;
                 case ":explorer":
                     if (argument.Length == 0)
                     {
@@ -289,6 +323,44 @@ namespace ZoppaPaths.Views
             }
 
             _message = string.Empty;
+        }
+
+        private void BeginSummaryEdit()
+        {
+            _summaryTarget = _viewModel.SelectedPath;
+            if (_summaryTarget == null)
+            {
+                _message = Resources.NothingToSelect;
+                return;
+            }
+
+            _command = new CommandLineEditor(_viewModel.Items[_viewModel.SelectedIndex].Summary, allowLeadingColon: true);
+            _message = Resources.PickerSummaryEditing;
+        }
+
+        private void UpdateSummary(string path, string summary)
+        {
+            if (path == null)
+            {
+                _message = Resources.NothingToSelect;
+                return;
+            }
+
+            try
+            {
+                if (!_store.SetSummary(path, summary))
+                {
+                    _message = string.Format(Resources.TargetNotRegistered, path);
+                    return;
+                }
+
+                _viewModel.Refresh();
+                _message = string.Format(Resources.SummaryUpdated, path);
+            }
+            catch (Exception ex)
+            {
+                _message = string.Format(Resources.ErrorDetails, ex.Message);
+            }
         }
 
         private void RegisterEntry(string argument)
@@ -562,7 +634,7 @@ namespace ZoppaPaths.Views
             string status = _command == null ? BuildStatus() : string.Empty;
             string message = Console.WindowHeight > 1 ? _message : null;
             Console.Write(renderer.Render(_viewModel.Items, _viewModel.Top, _viewModel.SelectedIndex, rows, width,
-                message, status, _command));
+                message, status, _command, _summaryTarget == null ? null : ":summary "));
         }
 
         private string BuildStatus()

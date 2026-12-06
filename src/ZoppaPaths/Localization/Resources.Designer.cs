@@ -151,17 +151,7 @@ namespace ZoppaPaths.Localization {
         }
         
         /// <summary>
-        ///   Usage:
-        ///  zpaths                         Open the picker
-        ///  zpaths add [--summary &quot;description&quot;] [path or URI]
-        ///  zpaths remove &lt;path or URI&gt;    Remove an entry
-        ///  zpaths list [term]             List entries in saved order
-        ///  zpaths filter &lt;term&gt;           Search paths and descriptions
-        ///  zpaths help                    Show this help
-        ///
-        ///Picker: Up/Down or mouse to select, Enter/left click to open, N/right click for a new shell, Ctrl+Q to quit
-        ///  Delete: Confirm removal (Y to remove, N/Esc to cancel)
-        ///  Ctrl [残りの文字列は切り詰められました]&quot;; に類似しているローカライズされた文字列を検索します。
+        ///   CLI とピッカーのヘルプを表示するためのローカライズされた文字列を取得します。
         /// </summary>
         internal static string HelpUsage {
             get {
@@ -405,6 +395,12 @@ namespace ZoppaPaths.Localization {
                 return ResourceManager.GetString("SummaryUpdated", resourceCulture);
             }
         }
+        internal static string PickerSummaryEditing {
+            get {
+                return ResourceManager.GetString("PickerSummaryEditing", resourceCulture);
+            }
+        }
+
         internal static string ExplorerOpened {
             get {
                 return ResourceManager.GetString("ExplorerOpened", resourceCulture);
