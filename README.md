@@ -1,33 +1,35 @@
 # zpaths
 
-よく使うフォルダーや URL を登録し、Windows の端末から開くツールです。引数なしで `zpaths` を実行すると、登録先を選ぶ画面が開きます。登録先を一覧表示するには `zpaths list` を実行します。
+zpaths lets you save frequently used files, folders, and URLs and open them from a Windows terminal. Run `zpaths` with no arguments to open the picker, or run `zpaths list` to list your saved entries.
 
-## リポジトリ構成
+[日本語](README.ja.md)
 
-| ディレクトリ | 内容 |
+## Repository layout
+
+| Directory | Contents |
 | --- | --- |
-| [`src/`](src/) | アプリケーション本体 |
-| [`tests/`](tests/) | xUnit テスト |
-| [`installer/`](installer/) | インストーラーのプロジェクトとビルドスクリプト |
-| [`docs/`](docs/) | [設計書](docs/design_doc.md) |
+| [`src/`](src/) | Application source |
+| [`tests/`](tests/) | xUnit tests |
+| [`installer/`](installer/) | Installer project and build scripts |
+| [`docs/`](docs/) | [Design document](docs/design_doc.md) (Japanese) |
 
-ソリューションはリポジトリのルートにあります。
+The solution files are at the repository root.
 
-## 登録と説明の編集
+## Register entries and edit descriptions
 
-- 新規登録時に説明を付けるには、`zpaths add --summary "作業資料" "<対象>"` を使います。
-- 登録済みの説明を設定・更新するには、`zpaths summary "作業資料" "<登録済みの対象>"` を使います。説明に空文字を渡すと消去できます。
+- To add an entry with a description, run `zpaths add --summary "Project notes" "<target>"`.
+- To set or update the description of an existing entry, run `zpaths summary "Project notes" "<registered target>"`. Pass an empty description to clear it.
 
-ピッカーでは、選択中の項目に `Ctrl+D` または `:summary` を使うと、上段に操作案内が出て、コマンド欄の `:summary` に続く既存の説明を編集できます。Enter で保存、Esc で取り消し、空欄で保存すると説明を消去します。`:summary "新しい説明"` と入力して直接更新することもできます。
+In the picker, select an entry and press Ctrl+D or run `:summary` to edit its description. The upper status row shows instructions, and the command row shows the existing description after `:summary`. Press Enter to save or Esc to cancel. Save an empty description to clear it. You can also update it directly with `:summary "New description"`.
 
-新規登録した対象は、ピッカーの最近使用順で先頭に表示されます。説明の編集は使用順に影響しません。
+New entries appear first when the picker is sorted by recent use. Editing a description leaves the recent-use order intact.
 
-## ピッカーのステータス
+## Picker controls and status
 
-画面下部の上段には操作結果やエラーを、下段には並び順・フィルター・選択位置・登録件数を表示します。Esc を押すと、下段がコマンド入力欄になります。
+The upper status row shows results and errors. The lower row shows the sort order, filter, current selection, and total entry count. Press Esc to turn the lower row into a command prompt.
 
-選択中の項目をエクスプローラーで表示するには、`E` キーを押すか、Esc を押して `explorer` と入力し、Enter を押します。フォルダーはそのまま開き、ファイルは親フォルダーで選択表示します。ピッカーは開いたままです。Web URL などを開くには、一覧で Enter を押します。
+Press E to show the selected entry in File Explorer. You can also press Esc, type `explorer`, and press Enter. For a folder, File Explorer opens it. For a file, File Explorer opens the parent folder and selects the file. The picker stays open. To open a web URL or another URI, select it and press Enter.
 
-## 登録データの保存先
+## Where entries are stored
 
-登録データは `%LOCALAPPDATA%\zoppa_software\ZoppaPaths\paths.txt` に保存します。新しい保存先にファイルがあれば、そのファイルを使います。ファイルがなければ起動時に、従来のユーザー別保存先（`%LOCALAPPDATA%\ZoppaPaths\paths.txt`）、実行ファイルと同じフォルダーの順で旧ファイルを探し、最初に見つかったファイルをコピーします。
+zpaths stores entries in `%LOCALAPPDATA%\zoppa_software\ZoppaPaths\paths.txt`. When this file exists, zpaths uses it. Otherwise, at startup it looks for an earlier copy first in `%LOCALAPPDATA%\ZoppaPaths\paths.txt` and then beside the executable. It copies the first file it finds to the current location.
