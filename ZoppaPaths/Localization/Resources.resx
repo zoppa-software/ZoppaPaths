@@ -37,6 +37,7 @@
   <data name="HelpUsage" xml:space="preserve">
     <value>Usage:
   zpaths                         Open the picker
+  zpaths summary &quot;description&quot; &lt;registered target&gt;
   zpaths add [--summary "description"] [path or URI]
   zpaths remove &lt;path or URI&gt;    Remove an entry
   zpaths list [term]             List entries in saved order
@@ -124,5 +125,11 @@ Picker: Up/Down or mouse to select, Enter/left click to open, N/right click for 
   </data>
   <data name="VirtualTerminalUnavailable" xml:space="preserve">
     <value>Virtual terminal (VT) support is unavailable. Run on Windows 10 or later.</value>
+  </data>
+  <data name="SummaryUsage" xml:space="preserve">
+    <value>Usage: zpaths summary &quot;description&quot; &lt;registered target&gt;</value>
+  </data>
+  <data name="SummaryUpdated" xml:space="preserve">
+    <value>Updated description: {0}</value>
   </data>
 </root>

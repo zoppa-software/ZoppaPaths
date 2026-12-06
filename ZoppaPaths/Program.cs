@@ -20,9 +20,40 @@ namespace ZoppaPaths
     {
         private static int Main(string[] args)
         {
-            string pathsFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "paths.txt");
+            string pathsFile = GetPathsFile();
             var store = new PathStore(pathsFile);
             return (int)(args.Length == 0 ? RunPick(store) : CliCommands.Run(store, args));
+        }
+
+        private static string GetPathsFile()
+        {
+            string directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ZoppaPaths");
+            Directory.CreateDirectory(directory);
+
+            string pathsFile = Path.Combine(directory, "paths.txt");
+            string legacyFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "paths.txt");
+            if (!File.Exists(pathsFile) && File.Exists(legacyFile))
+            {
+                string stagingFile = Path.Combine(directory, Path.GetRandomFileName());
+                try
+                {
+                    File.Copy(legacyFile, stagingFile);
+                    try
+                    {
+                        File.Move(stagingFile, pathsFile);
+                    }
+                    catch (IOException) when (File.Exists(pathsFile))
+                    {
+                        // Another instance has already created the destination.
+                    }
+                }
+                finally
+                {
+                    File.Delete(stagingFile);
+                }
+            }
+
+            return pathsFile;
         }
 
         /// <summary>

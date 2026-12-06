@@ -7,7 +7,7 @@ using System.Text;
 namespace ZoppaPaths.Models
 {
     /// <summary>
-    /// 登録パス 1 件。LastUsedTicks は最後に移動・新規ウィンドウで開いた日時 (UTC の Ticks)。0 は未使用。
+    /// 登録パス 1 件。LastUsedTicks は登録時または最後に使用した日時 (UTC の Ticks)。0 は未使用。
     /// </summary>
     internal sealed class PathEntry
     {
@@ -51,7 +51,7 @@ namespace ZoppaPaths.Models
                 return false;
             }
 
-            _entries.Add(new PathEntry { Path = normalized, Summary = summary, LastUsedTicks = 0 });
+            _entries.Add(new PathEntry { Path = normalized, Summary = summary, LastUsedTicks = GetNextUsedTicks() });
             try
             {
                 Save();
@@ -62,6 +62,43 @@ namespace ZoppaPaths.Models
                 _entries.RemoveAt(_entries.Count - 1);
                 throw;
             }
+        }
+
+        public bool SetSummary(string path, string summary)
+        {
+            int index = IndexOf(Normalize(path));
+            if (index < 0)
+            {
+                return false;
+            }
+
+            PathEntry entry = _entries[index];
+            string previousSummary = entry.Summary;
+            entry.Summary = summary;
+            try
+            {
+                Save();
+                return true;
+            }
+            catch
+            {
+                entry.Summary = previousSummary;
+                throw;
+            }
+        }
+
+        private long GetNextUsedTicks()
+        {
+            long ticks = DateTime.UtcNow.Ticks;
+            foreach (PathEntry entry in _entries)
+            {
+                if (entry.LastUsedTicks >= ticks && entry.LastUsedTicks < long.MaxValue)
+                {
+                    ticks = entry.LastUsedTicks + 1;
+                }
+            }
+
+            return ticks;
         }
 
         public bool Remove(string path)
@@ -97,7 +134,7 @@ namespace ZoppaPaths.Models
                 return;
             }
 
-            _entries[index].LastUsedTicks = DateTime.UtcNow.Ticks;
+            _entries[index].LastUsedTicks = GetNextUsedTicks();
             Save();
         }
 

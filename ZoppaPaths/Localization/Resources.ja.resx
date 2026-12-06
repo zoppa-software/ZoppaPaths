@@ -37,6 +37,7 @@
   <data name="HelpUsage" xml:space="preserve">
     <value>使い方:
   zpaths                          ピッカーを開く
+  zpaths summary &quot;説明&quot; &lt;登録済みの対象&gt;
   zpaths add [--summary 説明] [ファイル・フォルダーのパスまたはURI]
   zpaths remove &lt;ファイル・フォルダーのパスまたはURI&gt;   登録を解除
   zpaths list [単語]              登録を保存順に表示
@@ -124,5 +125,11 @@
   </data>
   <data name="VirtualTerminalUnavailable" xml:space="preserve">
     <value>仮想ターミナル (VT) に対応していません。Windows 10 以降で実行してください。</value>
+  </data>
+  <data name="SummaryUsage" xml:space="preserve">
+    <value>使い方: zpaths summary &quot;説明&quot; &lt;登録済みの対象&gt;</value>
+  </data>
+  <data name="SummaryUpdated" xml:space="preserve">
+    <value>説明を更新しました: {0}</value>
   </data>
 </root>

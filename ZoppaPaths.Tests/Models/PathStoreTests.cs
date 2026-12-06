@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Text;
 using Xunit;
+using ZoppaPaths.Cli;
 using ZoppaPaths.Models;
 
 namespace ZoppaPaths.Tests
@@ -111,17 +112,31 @@ namespace ZoppaPaths.Tests
         }
 
         [Fact]
-        public void Save_WritesTimestampOnlyForUsedEntries()
+        public void Add_PersistsTimestampAheadOfExistingEntries()
+        {
+            WriteFile(@"C:\Windows" + "\t3000");
+            var store = new PathStore(_file);
+            store.Add(@"C:\Users");
+            store.Add(@"C:\Program Files");
+
+            var reloaded = new PathStore(_file);
+            Assert.True(reloaded.Entries[1].LastUsedTicks > reloaded.Entries[0].LastUsedTicks);
+            Assert.True(reloaded.Entries[2].LastUsedTicks > reloaded.Entries[1].LastUsedTicks);
+        }
+
+        [Fact]
+        public void SummaryCommand_UpdatesRegisteredEntryWithoutChangingTimestamp()
         {
             var store = new PathStore(_file);
-            store.Add(@"C:\Windows");
-            store.Add(@"C:\Users");
+            store.Add(@"C:\Program Files");
+            long ticks = store.Entries[0].LastUsedTicks;
 
-            store.MarkUsed(@"C:\Users");
+            Assert.Equal(ExitCode.Error, CliCommands.Run(store, new[] { "summary", "Unknown", @"C:\Missing" }));
+            Assert.Equal(ExitCode.Success, CliCommands.Run(store, new[] { "summary", "Work tools", @"c:\program files\" }));
 
-            string[] lines = File.ReadAllLines(_file, Encoding.UTF8);
-            Assert.Equal("\t" + @"C:\Windows", lines[0]);
-            Assert.StartsWith("\t" + @"C:\Users" + "\t", lines[1]);
+            PathEntry entry = Assert.Single(new PathStore(_file).Entries);
+            Assert.Equal("Work tools", entry.Summary);
+            Assert.Equal(ticks, entry.LastUsedTicks);
         }
 
         [Fact]

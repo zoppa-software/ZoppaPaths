@@ -14,6 +14,8 @@ namespace ZoppaPaths.Cli
             {
                 case "add":
                     return RunAdd(store, args);
+                case "summary":
+                    return RunSummary(store, args);
                 case "remove":
                 case "rm":
                     return RunRemove(store, args);
@@ -69,6 +71,31 @@ namespace ZoppaPaths.Cli
             }
 
             Console.WriteLine(message);
+            return ExitCode.Success;
+        }
+
+        private static ExitCode RunSummary(PathStore store, string[] args)
+        {
+            if (args.Length < 3 || string.IsNullOrWhiteSpace(args[2]))
+            {
+                Console.Error.WriteLine(Resources.SummaryUsage);
+                return ExitCode.Error;
+            }
+
+            if (args[1].IndexOfAny(new[] { '\t', '\r', '\n' }) >= 0)
+            {
+                Console.Error.WriteLine(Resources.InvalidSummary);
+                return ExitCode.Error;
+            }
+
+            string path = PathStore.Normalize(string.Join(" ", args, 2, args.Length - 2));
+            if (!store.SetSummary(path, args[1].Trim()))
+            {
+                Console.Error.WriteLine(string.Format(Resources.TargetNotRegistered, path));
+                return ExitCode.Error;
+            }
+
+            Console.WriteLine(string.Format(Resources.SummaryUpdated, path));
             return ExitCode.Success;
         }
 

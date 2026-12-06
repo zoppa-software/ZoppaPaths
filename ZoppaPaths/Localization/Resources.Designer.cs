@@ -393,5 +393,17 @@ namespace ZoppaPaths.Localization {
                 return ResourceManager.GetString("VirtualTerminalUnavailable", resourceCulture);
             }
         }
+
+        internal static string SummaryUsage {
+            get {
+                return ResourceManager.GetString("SummaryUsage", resourceCulture);
+            }
+        }
+
+        internal static string SummaryUpdated {
+            get {
+                return ResourceManager.GetString("SummaryUpdated", resourceCulture);
+            }
+        }
     }
 }
