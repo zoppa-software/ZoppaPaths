@@ -14,53 +14,96 @@ namespace ZoppaPaths.Views
     /// </summary>
     internal sealed class Picker
     {
+        /// <summary>Page Up キーの仮想キーコード。一覧を 1 ページ上へ移動する。</summary>
         private const int VK_PRIOR = 0x21;   // PageUp
+        /// <summary>Page Down キーの仮想キーコード。一覧を 1 ページ下へ移動する。</summary>
         private const int VK_NEXT = 0x22;    // PageDown
+        /// <summary>End キーの仮想キーコード。一覧の末尾を選択する。</summary>
         private const int VK_END = 0x23;
+        /// <summary>Home キーの仮想キーコード。一覧の先頭を選択する。</summary>
         private const int VK_HOME = 0x24;
+        /// <summary>左矢印キーの仮想キーコード。入力欄のカーソルを左へ移動する。</summary>
         private const int VK_LEFT = 0x25;
+        /// <summary>上矢印キーの仮想キーコード。一覧で 1 項目上へ移動する。</summary>
         private const int VK_UP = 0x26;
+        /// <summary>右矢印キーの仮想キーコード。入力欄のカーソルを右へ移動する。</summary>
         private const int VK_RIGHT = 0x27;
+        /// <summary>下矢印キーの仮想キーコード。一覧で 1 項目下へ移動する。</summary>
         private const int VK_DOWN = 0x28;
+        /// <summary>Enter キーの仮想キーコード。選択の確定や入力欄の実行に使う。</summary>
         private const int VK_RETURN = 0x0D;
+        /// <summary>Esc キーの仮想キーコード。コマンド入力の開始や操作の取り消しに使う。</summary>
         private const int VK_ESCAPE = 0x1B;
+        /// <summary>Delete キーの仮想キーコード。一覧では削除確認を開き、入力欄ではカーソル右側の文字を削除する。</summary>
         private const int VK_DELETE = 0x2E;
+        /// <summary>Backspace キーの仮想キーコード。入力欄でカーソル左側の文字を削除する。</summary>
         private const int VK_BACK = 0x08;
+        /// <summary>左右いずれかの Ctrl キーが押されているかを判定するビットマスク。</summary>
         private const uint ControlPressed = 0x000C;
 
+        /// <summary>マウスの左ボタンを示すビット。一覧の選択確定に使う。</summary>
         private const uint MOUSE_LEFT_BUTTON = 0x0001;
+        /// <summary>マウスの右ボタンを示すビット。選択したフォルダーを新しいシェルで開く。</summary>
         private const uint MOUSE_RIGHT_BUTTON = 0x0002;
+        /// <summary>操作メッセージとステータスのために画面下部に確保する行数。</summary>
         private const int FooterRows = 2;
 
+        /// <summary>
+        /// 登録項目の追加・変更・削除と使用時刻の保存を担当するストア。
+        /// </summary>
         private readonly PathStore _store;
+        /// <summary>表示項目、選択位置、絞り込み、並び順を管理する。</summary>
         private readonly PickerViewModel _viewModel;
-        private string _message = string.Empty;
-        private CommandLineEditor _command;
-        private string _summaryTarget;
-        private string _pendingRemoval;
-        private uint _prevButtons;
-        private string _result;
-        private bool _done;
-        private IntPtr _hIn;
-        private uint _oldInMode;
-        private ShellKind? _shell; // 初回の新規ウィンドウ起動時に判定して保持する
 
-        public Picker(PathStore store)
+        /// <summary>ステータス上段に表示する操作結果や案内。</summary>
+        private string _message = string.Empty;
+        /// <summary>コマンド入力や説明編集に使うエディター。一覧操作中は null。</summary>
+        private CommandLineEditor _command;
+        /// <summary>説明編集中の項目のパス。通常のコマンド入力中や一覧操作中は null。</summary>
+        private string _summaryTarget;
+        /// <summary>削除の確認待ちになっている項目のパス。確認待ちの項目がなければ null。</summary>
+        private string _pendingRemoval;
+        /// <summary>直前に記録したマウスボタンの状態。押された瞬間の検出に使う。</summary>
+        private uint _prevButtons;
+        /// <summary>選択確定時に呼び出し元へ返すパスまたは URI。未確定の場合は null。</summary>
+        private string _result;
+        /// <summary>項目の確定や終了操作で入力ループを抜けることを示す。</summary>
+        private bool _done;
+        /// <summary>入力レコードの読み込みと入力モードの切り替えに使うコンソール入力ハンドル。</summary>
+        private IntPtr _hIn;
+        /// <summary>ピッカーの終了時に復元する、起動前のコンソール入力モード。</summary>
+        private uint _oldInMode;
+        /// <summary>新規ウィンドウを初めて開くときに判定し、以降の起動で再利用するシェルの種類。</summary>
+        private ShellKind? _shell;
+
+        /// <summary>
+        /// 登録データと起動時の絞り込み条件からピッカーを初期化する。
+        /// </summary>
+        /// <param name="store">一覧に表示する登録項目の取得元。</param>
+        /// <param name="filter">起動時の検索語。空文字列の場合は全項目を表示する。</param>
+        public Picker(PathStore store, string filter = "")
         {
             _store = store;
-            _viewModel = new PickerViewModel(store.Entries);
+            _viewModel = new PickerViewModel(store.Entries, filter);
         }
 
+        /// <summary>
+        /// 入力モードと代替画面を設定してピッカーを実行し、終了時に元のコンソール設定へ戻す。
+        /// </summary>
+        /// <returns>確定した対象。選択せずに終了した場合は <see langword="null"/>。</returns>
         public string Run()
         {
+            // 入力と出力のハンドルを取得し、現在のモードを保存する。
             _hIn = NativeConsole.GetStdHandle(NativeConsole.STD_INPUT_HANDLE);
             IntPtr hOut = NativeConsole.GetStdHandle(NativeConsole.STD_OUTPUT_HANDLE);
 
+            // 一覧の操作に必要な入力モードを取得する。
             if (!NativeConsole.GetConsoleMode(_hIn, out _oldInMode))
             {
                 throw new InvalidOperationException(Resources.ConsoleInputUnavailable);
             }
 
+            // 描画モードを変更する前に、終了時に復元する値を保持する。
             uint oldOutMode;
             if (!NativeConsole.GetConsoleMode(hOut, out oldOutMode))
             {
@@ -70,6 +113,7 @@ namespace ZoppaPaths.Views
             bool outChanged = false;
             try
             {
+                // 一覧の描画に使う仮想ターミナル制御シーケンスを有効にする。
                 if (!NativeConsole.SetConsoleMode(hOut, oldOutMode | NativeConsole.ENABLE_VIRTUAL_TERMINAL_PROCESSING))
                 {
                     throw new InvalidOperationException(Resources.VirtualTerminalUnavailable);
@@ -86,13 +130,16 @@ namespace ZoppaPaths.Views
                     throw new InvalidOperationException(Resources.ConsoleInputModeFailed);
                 }
 
-                // 代替スクリーンバッファへ切り替え、カーソルを隠す
+                // 代替画面でカーソルを隠し、端末に前景色と背景色を問い合わせる。
                 CommandColors colors = CommandColors.Load(hOut);
                 Console.Write("\u001b[?1049h\u001b[?25l" + CommandColors.Query);
+
+                // 入力ループを開始する
                 return Loop(colors);
             }
             finally
             {
+                // 代替スクリーンバッファを閉じ、カーソルを表示する
                 Console.Write("\u001b[0m\u001b[?25h\u001b[?1049l");
                 NativeConsole.SetConsoleMode(_hIn, _oldInMode);
                 if (outChanged)
@@ -102,6 +149,50 @@ namespace ZoppaPaths.Views
             }
         }
 
+        /// <summary>
+        /// コンソールの高さからステータス領域を引いて、一覧に使える行数を求める。
+        /// </summary>
+        private static int ListRows()
+        {
+            return Math.Max(0, Console.WindowHeight - FooterRows);
+        }
+
+        /// <summary>
+        /// 先頭の単語、または二重引用符で囲んだ文字列を説明として読み取る。
+        /// </summary>
+        /// <param name="argument">処理前は説明から始まる引数。成功後は対象を指定する残りの文字列。</param>
+        /// <param name="summary">読み取った説明。</param>
+        /// <returns>説明を読み取れた場合は <see langword="true"/>。</returns>
+        private static bool TryReadSummary(ref string argument, out string summary)
+        {
+            summary = string.Empty;
+            if (argument.Length == 0)
+            {
+                return false;
+            }
+
+            if (argument[0] == '"')
+            {
+                int closingQuote = argument.IndexOf('"', 1);
+                if (closingQuote < 0 || (closingQuote + 1 < argument.Length && argument[closingQuote + 1] != ' '))
+                {
+                    return false;
+                }
+
+                summary = argument.Substring(1, closingQuote - 1).Trim();
+                argument = argument.Substring(closingQuote + 1).TrimStart();
+                return true;
+            }
+
+            int separator = argument.IndexOf(' ');
+            summary = separator < 0 ? argument : argument.Substring(0, separator);
+            argument = separator < 0 ? string.Empty : argument.Substring(separator + 1).TrimStart();
+            return true;
+        }
+
+        /// <summary>
+        /// 入力イベントをまとめて処理し、その結果を画面に反映する。端末からの色の応答は通常のキー入力と区別する。
+        /// </summary>
         private string Loop(CommandColors colors)
         {
             var renderer = new PickerRenderer(colors);
@@ -139,6 +230,9 @@ namespace ZoppaPaths.Views
             return _result;
         }
 
+        /// <summary>
+        /// 削除確認、入力欄の編集、一覧のキー操作の順に入力先を選ぶ。
+        /// </summary>
         private void HandleKey(NativeConsole.KEY_EVENT_RECORD key)
         {
             if (_pendingRemoval != null)
@@ -215,6 +309,9 @@ namespace ZoppaPaths.Views
             }
         }
 
+        /// <summary>
+        /// 入力欄のカーソル操作を処理し、Enter でコマンド実行または説明の保存、Esc で取り消しを行う。
+        /// </summary>
         private void HandleCommandKey(NativeConsole.KEY_EVENT_RECORD key)
         {
             switch (key.wVirtualKeyCode)
@@ -258,6 +355,9 @@ namespace ZoppaPaths.Views
             _command.Insert((char)key.UnicodeChar);
         }
 
+        /// <summary>
+        /// 先頭のコマンド名と残りの引数を分けて、ピッカーの操作を実行する。
+        /// </summary>
         private void RunCommand(string command)
         {
             string[] parts = command.Trim().Split(new[] { ' ' }, 2);
@@ -325,6 +425,9 @@ namespace ZoppaPaths.Views
             _message = string.Empty;
         }
 
+        /// <summary>
+        /// 選択中の項目を編集対象として保持し、現在の説明を入力欄に表示する。
+        /// </summary>
         private void BeginSummaryEdit()
         {
             _summaryTarget = _viewModel.SelectedPath;
@@ -338,6 +441,9 @@ namespace ZoppaPaths.Views
             _message = Resources.PickerSummaryEditing;
         }
 
+        /// <summary>
+        /// 説明を保存し、変更した説明が現在のフィルターに一致するか一覧を更新する。
+        /// </summary>
         private void UpdateSummary(string path, string summary)
         {
             if (path == null)
@@ -363,6 +469,9 @@ namespace ZoppaPaths.Views
             }
         }
 
+        /// <summary>
+        /// 登録コマンドの引数を読み取り、対象を保存する。対象を省略した場合は現在の作業ディレクトリを登録する。
+        /// </summary>
         private void RegisterEntry(string argument)
         {
             const string summaryOption = "--summary";
@@ -408,33 +517,9 @@ namespace ZoppaPaths.Views
             }
         }
 
-        private static bool TryReadSummary(ref string argument, out string summary)
-        {
-            summary = string.Empty;
-            if (argument.Length == 0)
-            {
-                return false;
-            }
-
-            if (argument[0] == '"')
-            {
-                int closingQuote = argument.IndexOf('"', 1);
-                if (closingQuote < 0 || (closingQuote + 1 < argument.Length && argument[closingQuote + 1] != ' '))
-                {
-                    return false;
-                }
-
-                summary = argument.Substring(1, closingQuote - 1).Trim();
-                argument = argument.Substring(closingQuote + 1).TrimStart();
-                return true;
-            }
-
-            int separator = argument.IndexOf(' ');
-            summary = separator < 0 ? argument : argument.Substring(0, separator);
-            argument = separator < 0 ? string.Empty : argument.Substring(separator + 1).TrimStart();
-            return true;
-        }
-
+        /// <summary>
+        /// ポインター位置を一覧の行に対応させ、ボタンを押した瞬間やホイールの回転に応じて操作する。
+        /// </summary>
         private void HandleMouse(NativeConsole.MOUSE_EVENT_RECORD mouse)
         {
             if (_command != null || _pendingRemoval != null)
@@ -453,6 +538,7 @@ namespace ZoppaPaths.Views
             int line = mouse.dwMousePosition.Y - Console.WindowTop;
             int index = _viewModel.IndexAtLine(line, ListRows());
             uint buttons = mouse.dwButtonState & 0xFFFF;
+            // 前回の状態との差分を取ることで、ボタンを押した瞬間だけを検出する。
             uint pressed = buttons & ~_prevButtons;
             _prevButtons = buttons;
 
@@ -472,11 +558,17 @@ namespace ZoppaPaths.Views
             }
         }
 
+        /// <summary>
+        /// 現在の選択位置を指定行数だけ移動する。
+        /// </summary>
         private void Move(int delta)
         {
             SelectIndex(_viewModel.SelectedIndex + delta);
         }
 
+        /// <summary>
+        /// 一覧内の選択位置を更新し、項目が表示されていれば操作メッセージを消す。
+        /// </summary>
         private void SelectIndex(int index)
         {
             _viewModel.Select(index);
@@ -486,6 +578,9 @@ namespace ZoppaPaths.Views
             }
         }
 
+        /// <summary>
+        /// 対象を検証して使用時刻を保存し、呼び出し元に渡す対象として確定する。
+        /// </summary>
         private void Choose()
         {
             if (_viewModel.Items.Count == 0)
@@ -507,7 +602,7 @@ namespace ZoppaPaths.Views
         }
 
         /// <summary>
-        /// 選択中のパスを、呼び出し元と同じ種類のシェルで新しいウィンドウに開く。一覧は閉じない。
+        /// 選択したフォルダーを作業ディレクトリとして、判定したシェルを新しいウィンドウで起動する。ピッカーは表示したままにする。
         /// </summary>
         private void OpenNewWindow()
         {
@@ -544,6 +639,9 @@ namespace ZoppaPaths.Views
             }
         }
 
+        /// <summary>
+        /// 選択したフォルダーを開くか、選択したファイルを親フォルダーで選択表示する。ピッカーは表示したままにする。
+        /// </summary>
         private void OpenInExplorer()
         {
             if (_viewModel.Items.Count == 0)
@@ -579,11 +677,17 @@ namespace ZoppaPaths.Views
             }
         }
 
+        /// <summary>
+        /// 選択中の対象を削除確認の対象として保持する。
+        /// </summary>
         private void RequestRemoval()
         {
             _pendingRemoval = _viewModel.SelectedPath;
         }
 
+        /// <summary>
+        /// Y で登録を削除し、N または Esc で取り消す。削除できた場合は表示一覧からも対象を除く。
+        /// </summary>
         private void HandleRemovalConfirmation(NativeConsole.KEY_EVENT_RECORD key)
         {
             char answer = char.ToUpperInvariant((char)key.UnicodeChar);
@@ -620,23 +724,26 @@ namespace ZoppaPaths.Views
             _message = Resources.EntryRemoved;
         }
 
-        private static int ListRows()
-        {
-            return Math.Max(0, Console.WindowHeight - FooterRows);
-        }
-
+        /// <summary>
+        /// 選択行が見えるようにスクロール位置を調整し、一覧と画面下部を描画する。
+        /// </summary>
         private void Draw(PickerRenderer renderer)
         {
+            // 行末で端末が自動改行するのを避けるため、右端の 1 列を空ける。
             int width = Math.Max(1, Console.WindowWidth - 1);
             int rows = ListRows();
             _viewModel.EnsureVisible(Math.Max(1, rows));
 
             string status = _command == null ? BuildStatus() : string.Empty;
+            // 表示領域が 1 行だけの場合は、下段のステータスや入力欄を優先する。
             string message = Console.WindowHeight > 1 ? _message : null;
             Console.Write(renderer.Render(_viewModel.Items, _viewModel.Top, _viewModel.SelectedIndex, rows, width,
                 message, status, _command, _summaryTarget == null ? null : ":summary "));
         }
 
+        /// <summary>
+        /// 下段に表示する削除確認、または並び順・絞り込み・選択位置・登録件数を組み立てる。
+        /// </summary>
         private string BuildStatus()
         {
             if (_pendingRemoval != null)
