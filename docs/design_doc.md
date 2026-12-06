@@ -22,6 +22,90 @@ zpaths は、登録したファイル、フォルダー、URI を一覧から選
 | `Localization/` | 英語・日本語の表示リソース |
 | `App.config` | 配色などのアプリケーション設定 |
 
+## クラス図
+
+本体の起動、対話操作、登録データの読み書きに関わる主要クラスを示します。実線は保持する参照、点線は呼び出しや生成による依存を表します。黒いひし形は、クラスが生成して管理する要素を示します。
+
+```mermaid
+classDiagram
+    direction TB
+
+    class Program {
+        Main(args)
+        RunPick(store, filter)
+    }
+    class CliCommands {
+        Run(store, args)
+    }
+    class Picker {
+        Run()
+    }
+    class PickerViewModel {
+        Items
+        SelectedPath
+        SetFilter(filter)
+        SetSort(sortByRecent)
+    }
+    class PickerRenderer {
+        Render(...)
+    }
+    class CommandLineEditor {
+        Text
+        BuildView(prompt, width, caretOffset)
+    }
+    class CommandColors {
+        Load(output)
+        ReadReply(key)
+    }
+    class PathStore {
+        Entries
+        Add(path, summary)
+        SetSummary(path, summary)
+        Remove(path)
+        MarkUsed(path)
+    }
+    class PathEntry {
+        Path
+        Summary
+        LastUsedTicks
+        Matches(filter)
+    }
+    class PathRegistration {
+        TryRegister(store, path, summary, message)
+    }
+    class ShellLauncher {
+        BuildOpenTarget(path)
+        BuildExplorerTarget(path)
+        InjectCommand(command)
+    }
+    class NativeConsole {
+        ReadConsoleInput(...)
+        WriteConsoleInput(...)
+    }
+
+    Program ..> CliCommands : CLI の実行
+    CliCommands ..> Program : 絞り込み付きピッカーの起動
+    Program ..> Picker : 生成と実行
+    Program ..> PathStore : 起動時に生成
+    Program ..> ShellLauncher : 選択結果を開く
+    CliCommands ..> PathStore : 一覧・更新・削除
+    CliCommands ..> PathRegistration : 登録
+    Picker --> PathStore : 登録項目と使用時刻
+    Picker *-- PickerViewModel : 表示状態
+    Picker *-- "0..1" CommandLineEditor : 入力中の編集状態
+    Picker ..> PickerRenderer : 画面描画
+    Picker ..> PathRegistration : 登録
+    Picker ..> ShellLauncher : シェルとエクスプローラー
+    Picker ..> NativeConsole : 端末モードと入力
+    PickerRenderer --> CommandColors : 描画色
+    PickerRenderer ..> CommandLineEditor : 入力欄の表示
+    CommandColors ..> NativeConsole : 画面バッファーの配色
+    ShellLauncher ..> NativeConsole : 親シェルへのキー入力
+    PathRegistration ..> PathStore : 検証済みの対象を登録
+    PathStore *-- "0..*" PathEntry : 保存順の登録項目
+    PickerViewModel --> "0..*" PathEntry : 絞り込みと並べ替え
+```
+
 ## インストーラー
 
 [ZoppaPathsInstaller.vdproj](../installer/ZoppaPathsInstaller.vdproj) は Visual Studio Installer Projects 用のセットアッププロジェクトです。Visual Studio Installer Projects を有効にした Visual Studio で `ZoppaPaths.slnx` を開き、Release 構成をビルドすると、`installer/Release/` に `setup.exe` と `zpaths_installer.msi` を出力します。同梱の [BuildMsi.ps1](../installer/BuildMsi.ps1) でも、Windows Installer と Visual Studio の .NET Framework 版 MSBuild を使って両ファイルを生成できます。
@@ -68,7 +152,7 @@ zpaths help
 
 1 行目からパスと説明を表示し、選択行を反転表示します。画面下部のステータスは二段です。上段には操作メッセージを表示します。下段には並び順、検索文字列、絞り込み後の一覧での選択位置、登録全体の件数を表示し、コマンド入力や削除確認の際は下段を入力・確認欄として使います。該当項目がなければ選択位置は `0` です。表示領域が 1 行しかない場合は下段だけを表示します。
 
-初期状態は最近使用順です。登録時または最後に使った際に記録した使用時刻の降順に並べ、同時刻の項目は現在のカルチャに基づく大文字小文字を区別しないパス名順にします。絞り込みや並び替えの後も、表示対象に残っている項目は選択を維持します。
+初期状態は最近使用順です。`zpaths filter` に検索語を渡して起動すると、初回描画からその検索語で絞り込みます。登録時または最後に使った際に記録した使用時刻の降順に並べ、同時刻の項目は現在のカルチャに基づく大文字小文字を区別しないパス名順にします。絞り込みや並び替えの後も、表示対象に残っている項目は選択を維持します。
 
 | 操作 | 動作 |
 | --- | --- |
@@ -81,12 +165,12 @@ zpaths help
 | Ctrl+Q | 選択を確定せずにピッカーを閉じます。 |
 | Ctrl+D | 上段に操作案内を表示し、コマンド欄の `:summary` に続けて選択中の説明を表示します。Enter で保存、Esc で取り消し、空欄で保存すると説明を消去します。 |
 | Ctrl+S | 最近使用順と名前順を切り替えます。 |
-| Ctrl+F | `:filter ` をセットしてコマンド入力を開始します。 |
+| Ctrl+F | `:filter ` を入力欄にセットします。検索語を入力して Enter で絞り込み、検索語を空欄のまま実行すると解除します。 |
 | Esc | コマンド入力を開始します。入力中に押すと取り消します。 |
 
 ### コマンド入力
 
-入力欄は `:` から始まります。左右矢印でカーソルを移動でき、入力した文字はカーソル位置に挿入されます。Backspace は左側、Delete は右側の文字を削除します。長い入力はカーソルが見えるように横にスクロールします。Enter はコマンドを実行してステータス表示に戻ります。
+入力欄は `:` から始まります。左右矢印でカーソルを移動でき、入力した文字はカーソル位置に挿入されます。Backspace は左側、Delete は右側の文字を削除します。長い入力はカーソルが見えるように横にスクロールします。移動や削除は UTF-16 のサロゲートペアを一つとして扱います。Enter はコマンドを実行してステータス表示に戻ります。
 
 | コマンド | 動作 |
 | --- | --- |
@@ -104,7 +188,7 @@ zpaths help
 
 ### 端末制御と配色
 
-ピッカーは VT 出力とマウス入力を有効にし、QuickEdit を無効にして代替画面バッファに切り替えます。入力イベントのまとまりごとに表示を更新し、終了時にカーソル表示、画面バッファ、コンソールモードを復元します。
+ピッカーは VT 出力とマウス入力を有効にし、QuickEdit を無効にして代替画面バッファに切り替えます。入力イベントのまとまりごとに表示を更新し、終了時にカーソル表示、画面バッファ、コンソールモードを復元します。描画時は自動改行を避けるため右端の 1 列を空けます。コマンド入力中は、下段の行頭からカーソル直前までの文字を再出力し、端末の文字幅に合わせてカーソル位置を復元します。
 
 配色には Win32 コンソールの前景色と背景色を使用し、端末から OSC 10 / 11 の応答があればその色で更新します。どちらの色も取得できない場合の初期値は白い文字と黒い背景です。コマンド欄とステータス欄の背景色は、端末の背景色に前景色を 25% 混ぜた色です。説明文は基準となる文字色の RGB 各成分を 50% 下げます。選択行では反転後の文字色を基準にします。
 
