@@ -68,7 +68,7 @@ namespace ZoppaPaths.Infrastructure
         /// <param name="nLength">書き込むレコード数。</param>
         /// <param name="lpNumberOfEventsWritten">実際に書き込んだレコード数。</param>
         /// <returns>書き込みに成功した場合は <see langword="true"/>。</returns>
-        [DllImport("kernel32.dll", SetLastError = true)]
+        [DllImport("kernel32.dll", EntryPoint = "WriteConsoleInputW", ExactSpelling = true, SetLastError = true)]
         public static extern bool WriteConsoleInput(IntPtr hConsoleInput, INPUT_RECORD[] lpBuffer, uint nLength, out uint lpNumberOfEventsWritten);
 
         /// <summary>画面バッファーの文字属性とパレットから、前景色と背景色を 0xRRGGBB 形式で取得する。</summary>
