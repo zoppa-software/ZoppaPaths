@@ -46,9 +46,9 @@
       Remove an entry.
   zpaths list [term]
       List entries in saved order. An optional term matches paths and descriptions.
-  zpaths filter &lt;term&gt;
+  zpaths filter [--any] &lt;term&gt; [term ...]
       Open the picker filtered by path or description.
-  zpaths filterlist &lt;term&gt;
+  zpaths filterlist [--any] &lt;term&gt; [term ...]
       Print matching entries in saved order.
   zpaths help  (aliases: -h, --help, /?)
       Show this help.
@@ -56,6 +56,8 @@
 Search matches part of a path or description, ignoring case.
   zpaths filter &quot;project notes&quot;      Open the picker with this filter
   zpaths filterlist &quot;project notes&quot;  Print the same matches
+  zpaths filter project notes       Match both terms
+  zpaths filter --any project notes Match either term
 
 Picker keys:
   Up/Down, Page Up/Down, Home/End, mouse: Move the selection.
@@ -71,12 +73,18 @@ Picker commands:
   Press Esc to start typing after the colon. Enter runs the command and Esc cancels.
   Left/Right move the caret. Backspace and Delete remove adjacent characters.
   :add [--summary &quot;description&quot;] [target]   Register an entry
-  :filter [term]                           Filter entries or clear the filter
+  :filter [--any] [term ...]               Filter entries. With no arguments, clear the filter.
   :sort name / :sort use                    Sort by name or recent use
   :summary [description]                   Edit the selected entry's description
   :explorer                                Same as E
   :rm                                      Confirm removal
   :q                                       Quit
+
+Filtering in the picker:
+  :filter project notes         Match both terms
+  :filter --any project notes   Match at least one term
+  :filter &quot;project notes&quot;       Match the whole phrase
+  :filter                       Clear the filter
 
 Editing a description:
   Ctrl+D or :summary shows editing instructions above and :summary followed
@@ -136,6 +144,9 @@ and removal confirmation also use the lower row.</value>
   </data>
   <data name="SortRecent" xml:space="preserve">
     <value>Last used</value>
+  </data>
+  <data name="PickerFilterUsage" xml:space="preserve">
+    <value>Use :filter [--any] term [term ...]. Enclose phrases in double quotes. Use :filter alone to clear.</value>
   </data>
   <data name="SortUsage" xml:space="preserve">
     <value>Usage: :sort name or :sort use</value>

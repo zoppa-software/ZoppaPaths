@@ -140,6 +140,12 @@ namespace ZoppaPaths.Localization {
                 return ResourceManager.GetString("FilterRequired", resourceCulture);
             }
         }
+
+        internal static string PickerFilterUsage {
+            get {
+                return ResourceManager.GetString("PickerFilterUsage", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Cannot open the folder because it does not exist: {0} に類似しているローカライズされた文字列を検索します。

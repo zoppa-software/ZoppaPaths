@@ -42,6 +42,24 @@ namespace ZoppaPaths.Tests
             Assert.Equal(entries[1].Path, model.SelectedPath);
         }
 
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void Constructor_AppliesMultipleTermsAndPreservesPhrases(bool matchAny)
+        {
+            var both = new PathEntry(@"C:\Work", "project notes", 300);
+            var workOnly = new PathEntry(@"C:\Work\Archive", "project old notes", 200);
+            var phraseOnly = new PathEntry(@"C:\Other", "project notes", 100);
+            var neither = Entry(@"C:\Project");
+            var model = new PickerViewModel(new[] { both, workOnly, phraseOnly, neither },
+                new PathFilter(new[] { "WORK", "project notes" }, matchAny));
+
+            Assert.Equal(matchAny ? new[] { both, workOnly, phraseOnly } : new[] { both }, model.Items);
+
+            model.SetFilter(string.Empty);
+            Assert.Equal(4, model.Items.Count);
+        }
+
         [Fact]
         public void SetFilter_PreservesSelectionWhileTheEntryMatches()
         {
@@ -60,6 +78,36 @@ namespace ZoppaPaths.Tests
             Assert.Single(model.Items);
             Assert.Equal(0, model.SelectedIndex);
             Assert.Equal(selected.Path, model.SelectedPath);
+        }
+
+        [Theory]
+        [InlineData("work   \"project notes\"", 1)]
+        [InlineData("--ANY work \"project notes\"", 3)]
+        [InlineData("\"project notes\"", 2)]
+        [InlineData("   ", 4)]
+        public void CommandFilter_AppliesTermsToAnOpenPicker(string commandText, int expectedCount)
+        {
+            var model = new PickerViewModel(new[]
+            {
+                new PathEntry(@"C:\Work\Current", "project notes", 0),
+                Entry(@"C:\Work\Archive"),
+                new PathEntry(@"C:\Other", "project notes", 0),
+                new PathEntry(@"C:\Unrelated", "project draft notes", 0)
+            }, "unrelated");
+            PathFilter filter = PathFilter.FromCommandText(commandText);
+
+            Assert.NotNull(filter);
+            model.SetFilter(filter);
+            Assert.Equal(expectedCount, model.Items.Count);
+        }
+
+        [Theory]
+        [InlineData("--any")]
+        [InlineData("work \"project notes")]
+        [InlineData("\"project notes\"work")]
+        public void CommandFilter_RejectsInvalidArguments(string commandText)
+        {
+            Assert.Null(PathFilter.FromCommandText(commandText));
         }
 
         [Fact]

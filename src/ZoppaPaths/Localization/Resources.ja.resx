@@ -46,9 +46,9 @@
       登録を解除します。
   zpaths list [検索語]
       登録を保存順に表示します。検索語を指定するとパスと説明を検索します。
-  zpaths filter &lt;検索語&gt;
+  zpaths filter [--any] &lt;検索語&gt; [検索語 ...]
       パスまたは説明で絞り込んだ状態でピッカーを開きます。
-  zpaths filterlist &lt;検索語&gt;
+  zpaths filterlist [--any] &lt;検索語&gt; [検索語 ...]
       一致する項目を保存順に端末へ出力します。
   zpaths help  （別名: -h、--help、/?）
       このヘルプを表示します。
@@ -56,6 +56,8 @@
 検索語でパスや説明を部分一致検索します。英字の大文字・小文字は区別しません。
   zpaths filter &quot;作業 資料&quot;      絞り込んだピッカーを開く
   zpaths filterlist &quot;作業 資料&quot;  一致する項目を端末に出力
+  zpaths filter 作業 資料       両方の検索語に一致
+  zpaths filter --any 作業 資料  いずれかの検索語に一致
 
 ピッカーのキー操作:
   ↑/↓、Page Up/Down、Home/End、マウス: 選択を移動します。
@@ -71,12 +73,18 @@
   Esc を押して、表示されたコロンに続けて入力します。Enter で実行し、Esc で取り消します。
   ←/→ でカーソルを移動し、Backspace と Delete で前後の文字を削除します。
   :add [--summary &quot;説明&quot;] [対象]   対象を登録
-  :filter [検索語]                絞り込み（検索語の省略で解除）
+  :filter [--any] [検索語 ...]    絞り込み（引数なしで解除）
   :sort name / :sort use          名前順または最近使用順に切り替え
   :summary [説明]                 選択中の説明を編集
   :explorer                      E と同じ操作
   :rm                            削除を確認
   :q                             終了
+
+ピッカー内の絞り込み:
+  :filter 作業 資料         両方の検索語に一致
+  :filter --any 作業 資料   いずれかの検索語に一致
+  :filter &quot;作業 資料&quot;       スペースを含むひと続きの語句に一致
+  :filter                   絞り込みを解除
 
 説明の編集:
   Ctrl+D または引数なしの :summary で、上段に操作案内を表示し、
@@ -135,6 +143,9 @@
   </data>
   <data name="SortRecent" xml:space="preserve">
     <value>最近使用順</value>
+  </data>
+  <data name="PickerFilterUsage" xml:space="preserve">
+    <value>:filter [--any] 検索語 [検索語 ...] の形式で入力してください。スペースを含む語句は二重引用符で囲み、解除するには :filter のみを入力してください。</value>
   </data>
   <data name="SortUsage" xml:space="preserve">
     <value>使い方: :sort name または :sort use</value>

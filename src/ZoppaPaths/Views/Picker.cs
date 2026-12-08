@@ -80,11 +80,13 @@ namespace ZoppaPaths.Views
         /// 登録データと起動時の絞り込み条件からピッカーを初期化する。
         /// </summary>
         /// <param name="store">一覧に表示する登録項目の取得元。</param>
-        /// <param name="filter">起動時の検索語。空文字列の場合は全項目を表示する。</param>
-        public Picker(PathStore store, string filter = "")
+        /// <param name="filter">起動時の検索条件。省略すると全項目を表示する。</param>
+        public Picker(PathStore store, PathFilter filter = null)
         {
             _store = store;
-            _viewModel = new PickerViewModel(store.Entries, filter);
+            _viewModel = filter == null
+                ? new PickerViewModel(store.Entries)
+                : new PickerViewModel(store.Entries, filter);
         }
 
         /// <summary>
@@ -375,7 +377,14 @@ namespace ZoppaPaths.Views
                     _viewModel.SetSort(string.Equals(argument, "use", StringComparison.OrdinalIgnoreCase));
                     break;
                 case ":filter":
-                    _viewModel.SetFilter(argument);
+                    PathFilter filter = PathFilter.FromCommandText(argument);
+                    if (filter == null)
+                    {
+                        _message = Resources.PickerFilterUsage;
+                        return;
+                    }
+
+                    _viewModel.SetFilter(filter);
                     break;
                 case ":add":
                     RegisterEntry(argument);

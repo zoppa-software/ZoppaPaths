@@ -11,12 +11,19 @@ namespace ZoppaPaths.ViewModels
         private readonly IReadOnlyList<PathEntry> _entries;
         /// <summary>絞り込みと並べ替えを適用した表示用の一覧。</summary>
         private readonly List<PathEntry> _visible = new List<PathEntry>();
+        private PathFilter _filter;
 
         /// <summary>登録項目と初期検索語から表示一覧を作る。</summary>
         public PickerViewModel(IReadOnlyList<PathEntry> entries, string filter = "")
+            : this(entries, new PathFilter(new[] { filter }))
+        {
+        }
+
+        public PickerViewModel(IReadOnlyList<PathEntry> entries, PathFilter filter)
         {
             _entries = entries;
-            SetFilter(filter);
+            _filter = filter;
+            Refresh();
         }
 
         /// <summary>現在の表示順に並んだ項目。</summary>
@@ -30,14 +37,19 @@ namespace ZoppaPaths.ViewModels
         /// <summary>最近使用順なら true、名前順なら false。</summary>
         public bool SortByRecent { get; private set; } = true;
         /// <summary>パスまたは説明を絞り込む検索語。空文字列は全件表示を表す。</summary>
-        public string Filter { get; private set; }
+        public string Filter => _filter.DisplayText;
         /// <summary>選択中の項目のパスまたは URI。表示一覧が空なら null。</summary>
         public string SelectedPath => _visible.Count == 0 ? null : _visible[SelectedIndex].Path;
 
         /// <summary>検索語を変更し、登録項目から表示一覧を作り直す。</summary>
         public void SetFilter(string filter)
         {
-            Filter = filter;
+            SetFilter(new PathFilter(new[] { filter }));
+        }
+
+        public void SetFilter(PathFilter filter)
+        {
+            _filter = filter;
             Refresh();
         }
 
@@ -58,7 +70,7 @@ namespace ZoppaPaths.ViewModels
             _visible.Clear();
             foreach (PathEntry entry in _entries)
             {
-                if (entry.Matches(Filter))
+                if (_filter.Matches(entry))
                 {
                     _visible.Add(entry);
                 }

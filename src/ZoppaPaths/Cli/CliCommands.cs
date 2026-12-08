@@ -32,19 +32,19 @@ namespace ZoppaPaths.Cli
                     return RunRemove(store, args);
 
                 case "list":
-                    return RunList(store, string.Join(" ", args, 1, args.Length - 1), parenthesizeSummary: true);
+                    return RunList(store, new PathFilter(new[] { string.Join(" ", args, 1, args.Length - 1) }),
+                        parenthesizeSummary: true);
 
                 case "filter":
                 case "filterlist":
-                    if (args.Length < 2)
+                    PathFilter filter = PathFilter.FromArguments(args, 1);
+                    if (filter == null)
                     {
                         // 検索語が指定されていない場合はエラーを表示して終了する
                         Console.Error.WriteLine(Resources.FilterRequired);
                         return ExitCode.Error;
                     }
 
-                    // 後続の引数は空白でつなぎ、複数語でも一つの検索文字列として渡す。
-                    string filter = string.Join(" ", args, 1, args.Length - 1);
                     // filter は絞り込んだピッカーを開き、filterlist は一致項目を標準出力に書く。
                     return string.Equals(args[0], "filter", StringComparison.OrdinalIgnoreCase)
                         ? Program.RunPick(store, filter)
@@ -167,16 +167,16 @@ namespace ZoppaPaths.Cli
         /// パスまたは説明に検索語を含む登録項目を、保存順に連番付きで標準出力に表示する。
         /// </summary>
         /// <param name="store">一覧の取得元。</param>
-        /// <param name="filter">検索語。空文字列の場合は全項目を表示する。</param>
+        /// <param name="filter">登録項目に適用する検索条件。</param>
         /// <param name="parenthesizeSummary">説明を丸括弧で囲む場合は <see langword="true"/>。</param>
         /// <returns>該当する項目がない場合も <see cref="ExitCode.Success"/> を返す。</returns>
-        private static ExitCode RunList(PathStore store, string filter, bool parenthesizeSummary = false)
+        private static ExitCode RunList(PathStore store, PathFilter filter, bool parenthesizeSummary = false)
         {
             int count = 0;
             foreach (PathEntry entry in store.Entries)
             {
                 // 検索語が指定されている場合は、パスまたは説明に含まれる項目だけを表示する。
-                if (!entry.Matches(filter))
+                if (!filter.Matches(entry))
                 {
                     continue;
                 }

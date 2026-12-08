@@ -81,7 +81,7 @@ namespace ZoppaPaths
         /// 一覧で選ばれた URI や共有フォルダーを開き、ローカルフォルダーは親シェルで移動する。
         /// 子プロセスは親のカレントディレクトリを変えられないため、入力バッファ経由で親に実行させる。
         /// </summary>
-        internal static ExitCode RunPick(PathStore store, string filter = "")
+        internal static ExitCode RunPick(PathStore store, PathFilter filter = null)
         {
             string selected;
             try

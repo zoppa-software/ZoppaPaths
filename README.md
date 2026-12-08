@@ -32,9 +32,9 @@ New entries appear first when the picker is sorted by recent use. Editing a desc
 
 ### Picker controls and status
 
-Run `zpaths filter "project notes"` to open the picker with a filter already applied. Use `zpaths filterlist "project notes"` to print the matching entries in saved order. Both commands look for the whole search phrase anywhere in the path or description, ignoring case.
+Run `zpaths filter project notes` to open the picker with entries that contain both terms. Use `zpaths filter --any project notes` to match either term, or `zpaths filter "project notes"` to search for the whole phrase. Each term can match either the path or the description, ignoring case. Use the same syntax with `filterlist` to print matches in saved order.
 
-In an open picker, press Ctrl+F to enter a new filter. Press Enter with an empty search term to clear it. Ctrl+S switches between recent-use and name order, and Ctrl+Q closes the picker.
+In an open picker, press Ctrl+F to open the `:filter` prompt. Use `:filter project notes` to match both terms, `:filter --any project notes` to match either term, or `:filter "project notes"` to match the whole phrase. Run `:filter` with no arguments to clear it. Ctrl+S switches between recent-use and name order, and Ctrl+Q closes the picker.
 
 The upper status row shows results and errors. The lower row shows the sort order, filter, current selection, and total entry count. Press Esc to turn the lower row into a command prompt.
 
